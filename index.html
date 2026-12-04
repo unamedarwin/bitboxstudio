@@ -946,7 +946,18 @@ class BitboxAudio {
     return compressor;
   }
 
+  updateAudioSession() {
+    // Safari uses the playback category for musical audio, including in Silent Mode.
+    try {
+      const session = navigator.audioSession;
+      let type = 'playback';
+      if (this.microphone) type = this.microphone.stream ? 'play-and-record' : 'auto';
+      if (session && session.type !== type) session.type = type;
+    } catch { /* Keep the browser's default routing if it rejects a category. */ }
+  }
+
   async unlock() {
+    this.updateAudioSession();
     const context = this.ensureContext();
     if (context.state !== "running") await context.resume();
   }
@@ -1272,6 +1283,24 @@ class BitboxAudio {
     this.anchors.clear();
   }
 
+  async openMicrophone(microphone) {
+    microphone.stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+      video: false
+    });
+    this.updateAudioSession();
+    microphone.input = this.context.createMediaStreamSource(microphone.stream);
+    microphone.analyser = this.context.createAnalyser();
+    microphone.analyser.fftSize = 512;
+    microphone.samples = new Uint8Array(microphone.analyser.fftSize);
+    microphone.input.connect(microphone.analyser);
+    // Keep the analyser processing while sending silence to the speakers.
+    microphone.silentOutput = this.context.createGain();
+    microphone.silentOutput.gain.value = 0;
+    microphone.analyser.connect(microphone.silentOutput);
+    microphone.silentOutput.connect(this.context.destination);
+  }
+
   async acquireMicrophone() {
     if (!navigator.mediaDevices?.getUserMedia) {
       throw new Error("Per gravar, obre Bitbox des d’una adreça HTTPS o des de localhost.");
@@ -1279,23 +1308,8 @@ class BitboxAudio {
     if (!this.microphone) {
       const microphone = { users: 0, stream: null };
       this.microphone = microphone;
-      microphone.ready = navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
-        video: false
-      }).then(stream => {
-        microphone.stream = stream;
-        microphone.input = this.context.createMediaStreamSource(stream);
-        microphone.analyser = this.context.createAnalyser();
-        microphone.analyser.fftSize = 512;
-        microphone.samples = new Uint8Array(microphone.analyser.fftSize);
-        microphone.input.connect(microphone.analyser);
-        // Keep the analyser processing while sending silence to the speakers.
-        microphone.silentOutput = this.context.createGain();
-        microphone.silentOutput.gain.value = 0;
-        microphone.analyser.connect(microphone.silentOutput);
-        microphone.silentOutput.connect(this.context.destination);
-        return microphone;
-      });
+      this.updateAudioSession();
+      microphone.ready = this.openMicrophone(microphone);
     }
     const microphone = this.microphone;
     microphone.users++;
@@ -1315,7 +1329,10 @@ class BitboxAudio {
     microphone.analyser?.disconnect();
     microphone.silentOutput?.disconnect();
     microphone.stream?.getTracks().forEach(track => track.stop());
-    if (this.microphone === microphone) this.microphone = null;
+    if (this.microphone === microphone) {
+      this.microphone = null;
+      this.updateAudioSession();
+    }
   }
 
   micLevel() {
@@ -2208,8 +2225,11 @@ class BitboxTimeline {
     const playing = engine.isPlaying(pad.id);
     const muted = trigger && !playing ? false : !isMuted(pad);
     beginLive();
-    if (trigger && !playing) {
-      try { await engine.unlock(); engine.play(pad.id); }
+    if (!muted && (playing || trigger)) {
+      try {
+        await engine.unlock();
+        if (!playing) engine.play(pad.id);
+      }
       catch { say('No s’ha pogut reproduir aquest cub.', true); return; }
     }
     const current = allPads.find(item => item.id === pad.id);
