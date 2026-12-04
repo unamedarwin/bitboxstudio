@@ -110,13 +110,14 @@
     .cube--empty span:last-child { color: #41435b; font-size: .79rem; }
     .cube--sound {
       --cube-color: #bea8ff; --cube-ink: #202132; color: var(--cube-ink); background: var(--cube-color); border: 2px solid transparent;
-      padding: clamp(.4rem, 1.13vw, .85rem); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: .25rem; container-type: inline-size;
+      padding: clamp(.4rem, 1.13vw, .85rem); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; gap: .25rem; container-type: inline-size;
       box-shadow: inset 0 -4px 0 #1012221f;
     }
     .cube--sound.is-playing { border-color: #fff; box-shadow: inset 0 -4px 0 #1012221f, 0 0 0 2px var(--cube-color); }
     .cube--sound.is-muted { background-image: repeating-linear-gradient(145deg, #1d173018 0 5px, transparent 5px 12px); }
-    .cube--sound.is-playing::after { content: ""; position: absolute; inset: auto .55rem .18rem; height: 2px; border-radius: 2px; background: currentColor; transform: scaleX(var(--phase, 0)); transform-origin: left; pointer-events: none; }
-    .cube--sound.is-muted::after { opacity: .42; }
+    .cube-progress { display: none; position: absolute; inset: auto .55rem .18rem; height: 2px; border-radius: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; pointer-events: none; }
+    .cube--sound.is-playing .cube-progress { display: block; will-change: transform; }
+    .cube--sound.is-muted .cube-progress { opacity: .42; }
     .cube.is-moving { outline: 3px dashed var(--violet); outline-offset: 2px; opacity: .65; }
     #grid.is-reordering > .cube { transition: transform .16s ease-out; }
     .cube.is-drag-source { opacity: 0; }
@@ -153,8 +154,7 @@
     .song-mode .cube-actions button { pointer-events: auto; }
     .cube-name { display: block; font-size: clamp(.87rem, 2.25vw, 1.4rem); line-height: 1.08; letter-spacing: -.03em; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
     .cube-state { display: block; font-size: .78rem; min-height: 1.12em; }
-    .cube-wave { display: flex; align-items: center; gap: .22rem; min-width: 0; min-height: 2.75rem; padding-inline: .1rem; overflow: hidden; }
-    .cube-wave i { display: block; height: var(--h); width: .23rem; background: currentColor; border-radius: .2rem; }
+    .cube-wave { align-self: center; width: 100%; height: 100%; min-height: 0; max-height: 3.8rem; pointer-events: none; opacity: .8; }
     .cube button { background: #24224819; color: inherit; border: 1px solid #22233b29; min-width: 2.75rem; min-height: 2.75rem; padding: .3rem; border-radius: .58rem; }
     .cube button[aria-pressed="true"] { background: #24253a; color: #fff; }
     .cube button:focus-visible { outline-color: #22253b; outline-offset: 1px; }
@@ -273,19 +273,19 @@
       #grid.is-reordering > .cube { transition: none; }
       .cube.is-removable { animation: none; }
     }
-    body:not(.song-mode) #grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.75rem), 1fr)); }
-    @media (min-width: 70rem) { body:not(.song-mode) #grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    #grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.75rem), 1fr)); }
+    @media (min-width: 70rem) { #grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     body:not(.song-mode) .cube-entry, .song-mode .cube [data-action="slower"], .song-mode .cube [data-action="faster"] { display: none; }
     .song-mode .cube .cube-entry { position: relative; z-index: 2; font-size: .75rem; }
     .song-mode .cube-top { flex-wrap: wrap; }
-    .song-mode .cube-wave { display: none; }
     .song-mode #grid.is-tempo-live .cube--sound {
       grid-template-areas: 'label' 'tempo' 'controls';
       grid-template-rows: minmax(0, 1fr) max-content minmax(2.75rem, 1fr);
     }
     .song-mode #grid.is-tempo-live .cube-top { display: none; }
+    .song-mode #grid.is-tempo-live .cube-wave { grid-area: tempo; height: 1.65rem; }
     .song-mode #grid.is-tempo-live .cube-caption { grid-area: label; align-self: stretch; overflow: hidden; }
-    .song-mode #grid.is-tempo-live .cube-live-tempo { grid-area: tempo; position: static; transform: none; justify-self: center; }
+    .song-mode #grid.is-tempo-live .cube-live-tempo { grid-area: tempo; position: static; transform: none; justify-self: center; align-self: center; background: var(--cube-color); }
     .song-mode #grid.is-tempo-live .cube-actions { grid-area: controls; align-self: end; }
     @container (max-width: 10rem) {
       .song-mode #grid.is-tempo-live .cube-name { -webkit-line-clamp: 1; }
@@ -441,7 +441,7 @@
   <dialog id="files-dialog" aria-labelledby="files-title">
     <div class="dialog-head"><h2 id="files-title">Projecte editable</h2><button type="button" class="icon-button" data-close="files-dialog" aria-label="Tanca"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
     <p class="small">El fitxer .bitbox inclou els cubs, els àudios i les preses de la cançó. Obre’l a Bitbox en un altre dispositiu per continuar-la.</p>
-    <div class="dialog-actions"><button type="button" id="project-import">Obre un .bitbox</button><button type="button" id="project-export" class="primary">Descarrega el projecte</button></div>
+    <div class="dialog-actions"><button type="button" id="project-import">Obre un .bitbox</button><button type="button" id="project-export" class="primary">Exporta el projecte</button></div>
     <input type="file" id="project-file" accept=".bitbox,application/octet-stream" hidden>
     <p id="project-file-status" class="small" role="status"></p>
   </dialog>
@@ -452,7 +452,8 @@
     <label id="cover-field" class="dialog-field" for="cover-file">Canvia la imatge de portada <input id="cover-file" type="file" accept="image/png,image/jpeg,image/webp"></label>
     <p id="video-status" class="small" role="status"></p>
     <progress id="video-progress" max="1" value="0" hidden aria-label="Progrés de l’exportació"></progress>
-    <div class="dialog-actions"><button type="button" id="video-cancel">Tanca</button><button type="button" id="video-render" class="primary">Prepara el fitxer</button><a id="video-download" hidden download>Descarrega</a></div>
+    <div class="dialog-actions"><button type="button" id="video-cancel">Tanca</button><button type="button" id="video-render" class="primary">Prepara el fitxer</button><a id="video-download" hidden download>Descarrega</a><button type="button" id="file-share" hidden>Comparteix…</button><button type="button" id="file-copy" hidden>Copia el fitxer</button></div>
+    <p id="file-copy-help" class="small" hidden>Per copiar-lo des del dispositiu, descarrega’l i tria «Copia» al gestor de fitxers. El pots enganxar en una app que accepti adjunts.</p>
   </dialog>
 
   <dialog id="project-dialog" aria-labelledby="project-dialog-title">
@@ -478,6 +479,9 @@
       <button type="button" data-preset="snare" style="--preset:var(--pink)">Caixa</button>
       <button type="button" data-preset="hat" style="--preset:#9deee1">Hi-hat</button>
       <button type="button" data-preset="bass" style="--preset:var(--violet)">Crea un baix</button>
+      <button type="button" data-preset="piano" style="--preset:#f1ce82">Piano elèctric</button>
+      <button type="button" data-preset="marimba" style="--preset:#ffad88">Marimba</button>
+      <button type="button" data-preset="lead" style="--preset:#a4d6fa">Sintetitzador solista</button>
     </div>
     <button type="button" id="library-from-add">Tria de la biblioteca</button>
     <button type="button" id="import"><svg class="ico" aria-hidden="true"><use href="#i-import"/></svg> Importa un àudio</button>
@@ -595,13 +599,14 @@
 
   <template id="sound-cube-template">
     <article class="cube cube--sound">
+      <span class="cube-progress" aria-hidden="true"></span>
       <button type="button" class="cube-remove" data-action="remove" title="Elimina el cub" hidden><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
       <div class="cube-top">
-        <span class="cube-wave" data-field="color" aria-hidden="true"><i style="--h:.55rem"></i><i style="--h:1.04rem"></i><i style="--h:1.45rem"></i><i style="--h:.9rem"></i><i style="--h:.5rem"></i></span>
         <button type="button" data-action="key" aria-label="Edita la tecla i el nom del cub" title="Edita la tecla i el nom"><kbd class="cube-key" data-field="key"></kbd></button>
         <button type="button" data-action="entry" class="cube-entry" aria-pressed="false">So a l’inici</button>
         <button type="button" data-action="edit" aria-label="Edita el cub" title="Edita el cub"><svg class="ico" aria-hidden="true"><use href="#i-edit"/></svg></button>
       </div>
+      <svg class="cube-wave" viewBox="0 0 192 48" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 24H192" stroke="currentColor" opacity=".3"/><path data-envelope fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
       <div class="cube-caption"><strong class="cube-name" data-field="name"></strong><span class="cube-state" data-field="state"></span></div>
       <div class="cube-live-tempo" aria-hidden="true"><strong data-live-bpm></strong><span data-live-bps></span></div>
       <button type="button" data-action="surface" class="cube-surface" aria-label="Fes sonar o silencia"></button>
@@ -902,7 +907,10 @@ class BitboxAudio {
     kick: { name: "Bombo", color: "yellow" },
     snare: { name: "Caixa", color: "pink" },
     hat: { name: "Hi-hat", color: "blue" },
-    bass: { name: "Baix", color: "violet" }
+    bass: { name: "Baix", color: "violet", firstOctave: 2 },
+    piano: { name: "Piano elèctric", color: "gold", firstOctave: 3 },
+    marimba: { name: "Marimba", color: "peach", firstOctave: 4 },
+    lead: { name: "Sintetitzador solista", color: "blue", firstOctave: 4 }
   });
 
   static pattern(preset) {
@@ -910,7 +918,7 @@ class BitboxAudio {
     if (preset === 'base' || preset === 'kick') pattern.kick = [3, 0, 0, 2, 3, 0, 2, 0];
     if (preset === 'base' || preset === 'snare') pattern.snare = [0, 0, 3, 0, 0, 0, 3, 0];
     if (preset === 'base' || preset === 'hat') pattern.hat = [2, 1, 2, 1, 2, 1, 2, 3];
-    if (preset === 'bass') pattern.bass = Array(8).fill(null);
+    if (BitboxAudio.presets[preset]?.firstOctave != null) pattern[preset] = Array(8).fill(null);
     return pattern;
   }
 
@@ -1010,6 +1018,34 @@ class BitboxAudio {
     return peaks;
   }
 
+  waveform(buffer) {
+    // Sample a bounded number of points per band even for a two-minute recording.
+    const bands = 48;
+    const energy = new Float32Array(bands);
+    for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
+      const samples = buffer.getChannelData(channel);
+      for (let band = 0; band < bands; band++) {
+        const first = Math.floor(band * samples.length / bands);
+        const end = Math.floor((band + 1) * samples.length / bands);
+        const stride = Math.max(1, Math.ceil((end - first) / 256));
+        let peak = 0, squares = 0, count = 0;
+        for (let i = first; i < end; i += stride) {
+          peak = Math.max(peak, Math.abs(samples[i]));
+          squares += samples[i] * samples[i];
+          count++;
+        }
+        energy[band] = Math.max(energy[band], .45 * peak + .55 * Math.sqrt(squares / (count || 1)));
+      }
+    }
+    const scale = 22 / Math.max(.002, ...energy);
+    let path = '';
+    energy.forEach((value, band) => {
+      const height = Math.round(value * scale);
+      if (height) path += `M${band * 4 + 2} ${24 - height}v${height * 2}`;
+    });
+    return path;
+  }
+
   async register(id, { preset, tempo = 96, originalTempo = 96, pattern, blob, bars = 0, trimStart, trimEnd, replaces = id, decodedClip }) {
     const context = this.ensureContext();
     const bpm = Math.max(50, Math.min(200, Number(tempo) || 100));
@@ -1033,7 +1069,7 @@ class BitboxAudio {
     gain.connect(this.master);
     const aligned = Boolean(preset || bars);
     const rate = aligned ? 1 : bpm / Math.max(50, Math.min(200, Number(originalTempo) || 96));
-    this.pads.set(id, { buffer, clip, gain, aligned, bpm, rate, baseRate: rate, liveBpm: bpm, offset: 0, started: false, muted: false, volume: 1, voice: null });
+    this.pads.set(id, { buffer, wave: this.waveform(buffer), clip, gain, aligned, bpm, rate, baseRate: rate, liveBpm: bpm, offset: 0, started: false, muted: false, volume: 1, voice: null });
     return buffer.duration;
   }
 
@@ -1108,15 +1144,38 @@ class BitboxAudio {
         });
       });
     }
-    if (pattern.bass) {
-      pattern.bass.forEach((entry, step) => {
-        if (!entry || !Number.isInteger(entry.note) || entry.note < 36 || entry.note > 59 || !levels[entry.velocity]) return;
+    const octave = BitboxAudio.presets[preset]?.firstOctave;
+    if (octave != null && pattern[preset]) {
+      const lowest = (octave + 1) * 12;
+      pattern[preset].forEach((entry, step) => {
+        if (!entry || !Number.isInteger(entry.note) || entry.note < lowest || entry.note >= lowest + 24 || !levels[entry.velocity]) return;
         const frequency = 440 * 2 ** ((entry.note - 69) / 12);
-        hit(step / 2, beat * 0.43, 0.58 * levels[entry.velocity], time => {
-          const phase = time * tau * frequency;
-          const tone = Math.sin(phase) + 0.28 * Math.sin(2 * phase) + 0.13 * Math.sin(3 * phase);
-          return tone * Math.min(1, time * 180) * Math.exp(-time * 7);
-        });
+        const strength = levels[entry.velocity];
+        if (preset === 'piano') {
+          // A bright tine attack decays into a softer fundamental.
+          hit(step / 2, beat * .88, .58 * strength, time => {
+            const phase = tau * frequency * time;
+            const bell = (0.6 + strength) * Math.exp(-14 * time) * Math.sin(2 * phase);
+            return Math.sin(phase + bell) * Math.exp(-4.3 * time);
+          });
+        } else if (preset === 'marimba') {
+          hit(step / 2, beat * .72, .68 * strength, time => {
+            const phase = tau * frequency * time;
+            return .8 * Math.sin(phase) * Math.exp(-8 * time) + .35 * Math.sin(4 * phase) * Math.exp(-28 * time);
+          });
+        } else if (preset === 'lead') {
+          hit(step / 2, beat * .47, .54 * strength, time => {
+            const phase = tau * frequency * time + .18 * Math.sin(tau * 5.2 * time);
+            const tone = Math.sin(phase) + .31 * Math.sin(3 * phase) + .15 * Math.sin(5 * phase);
+            return tone * Math.min(1, time * 38) * Math.exp(-1.6 * time);
+          });
+        } else {
+          hit(step / 2, beat * 0.43, 0.58 * strength, time => {
+            const phase = time * tau * frequency;
+            const tone = Math.sin(phase) + 0.28 * Math.sin(2 * phase) + 0.13 * Math.sin(3 * phase);
+            return tone * Math.min(1, time * 180) * Math.exp(-time * 7);
+          });
+        }
       });
     }
     return buffer;
@@ -1734,9 +1793,9 @@ class BitboxTimeline {
         label.lastElementChild.textContent = name;
         label.title = name;
       }
-      label.dataset.voice = String(key);
-      label.dataset.active = String(active);
-      label.style.setProperty('--bb-lane-color', color);
+      if (label.dataset.voice !== String(key)) label.dataset.voice = String(key);
+      if (label.dataset.active !== String(active)) label.dataset.active = String(active);
+      if (label.style.getPropertyValue('--bb-lane-color') !== color) label.style.setProperty('--bb-lane-color', color);
       const expectedPlace = this.labelList.children[index];
       if (label !== expectedPlace) this.labelList.insertBefore(label, expectedPlace ?? null);
     });
@@ -1817,7 +1876,8 @@ class BitboxTimeline {
     this.canvas.style.height = `${height}px`;
     if (width <= 0) return;
 
-    const dpi = Math.min(window.devicePixelRatio || 1, 2);
+    // Keep tall timelines within a modest pixel budget on high-density tablets.
+    const dpi = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2500000 / (width * height)));
     const pixelWidth = Math.round(width * dpi);
     const pixelHeight = Math.round(height * dpi);
     if (this.canvas.width !== pixelWidth) this.canvas.width = pixelWidth;
@@ -1898,7 +1958,7 @@ class BitboxTimeline {
   const player = $('take-play');
   const engine = new BitboxAudio();
   const colors = ['#b2a0ff', '#6ee0d1', '#ffac8c', '#9cdaff', '#ff9ece', '#e3ed87'];
-  const kitColors = { mint: '#6ee0d1', yellow: '#e3ed87', pink: '#ff9ece', blue: '#9cdaff', violet: '#b2a0ff' };
+  const kitColors = { mint: '#6ee0d1', yellow: '#e3ed87', pink: '#ff9ece', blue: '#9cdaff', violet: '#b2a0ff', gold: '#f1ce82', peach: '#ffad88' };
   const preferenceKey = 'bitbox.preferences.v1';
   let preferences;
   let preferencesFailed = false;
@@ -1936,7 +1996,18 @@ class BitboxTimeline {
   let playUrl;
   let replaySet = [];
   let liveStart;
-  let lastFrame = 0;
+  let displayTimer = 0;
+  let nextTimelinePaint = 0;
+  const playingTiles = new Map(), visibleTiles = new Set();
+  let timelineVisible = true;
+  const viewportObserver = typeof IntersectionObserver === 'function' ? new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.target === $('timeline')) timelineVisible = entry.isIntersecting;
+      else if (entry.isIntersecting) visibleTiles.add(entry.target);
+      else visibleTiles.delete(entry.target);
+    }
+    scheduleDisplay();
+  }) : null;
   const padElements = new Map();
   const bpsFormat = new Intl.NumberFormat('ca', { maximumFractionDigits: 2 });
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -2110,6 +2181,12 @@ class BitboxTimeline {
       fragment.append(tile);
     }
     grid.replaceChildren(fragment);
+    if (viewportObserver) {
+      viewportObserver.disconnect();
+      visibleTiles.clear();
+      viewportObserver.observe($('timeline'));
+      for (const tile of padElements.values()) viewportObserver.observe(tile);
+    }
     $('start-options').hidden = loading || bySlot.size > 0;
     if (view === 'pads') $('board-help').textContent = bySlot.size ? 'Arrossega un cub per moure’l. Mantén-lo premut per veure la X.' : 'Prem un «+» per convertir un so en un cub.';
     $('first-record').disabled = !canRecord();
@@ -2121,10 +2198,16 @@ class BitboxTimeline {
   function updateAudioControls() {
     let playing = false;
     let audible = false;
+    playingTiles.clear();
+    const stopping = songRecording?.phase === 'stopping';
     for (const pad of pads()) {
       const tile = padElements.get(pad.id);
       if (!tile) continue;
+      const wave = engine.pads.get(pad.id)?.wave || '';
+      const envelope = tile.querySelector('[data-envelope]');
+      if (envelope.getAttribute('d') !== wave) envelope.setAttribute('d', wave);
       const on = engine.isPlaying(pad.id);
+      if (on) playingTiles.set(pad.id, tile.querySelector('.cube-progress'));
       const muted = isMuted(pad);
       playing ||= on;
       audible ||= on && !muted && pad.volume !== 0;
@@ -2148,17 +2231,16 @@ class BitboxTimeline {
       play.setAttribute('aria-label', `${on ? 'Pausa' : 'Engega'} ${pad.name}`);
       mute.setAttribute('aria-label', `${muted ? 'Treu el silenci de' : 'Silencia'} ${pad.name}`);
       mute.setAttribute('aria-pressed', String(muted));
-      play.disabled = unavailable.has(pad.id);
-      mute.disabled = unavailable.has(pad.id);
-      surface.disabled = view === 'song' && unavailable.has(pad.id);
+      play.disabled = stopping || unavailable.has(pad.id);
+      mute.disabled = stopping || unavailable.has(pad.id);
+      surface.disabled = view === 'song' && (stopping || unavailable.has(pad.id));
       surface.setAttribute('aria-label', view === 'pads' ? `Edita ${pad.name}` : `${on && !muted ? 'Silencia' : 'Fes sonar'} ${pad.name}`);
-      const state = on ? muted ? 'En silenci' : 'En bucle' : 'En pausa';
-      tile.querySelector('[data-field="state"]').textContent = unavailable.has(pad.id) ? 'Àudio no disponible' : `${state} · ${bpm} BPM`;
-      paintLivePadTempo(pad, tile);
+      paintPadTempo(pad, tile, bpm);
     }
     const transport = $('transport');
-    transport.disabled = loading || !pads().some(pad => !unavailable.has(pad.id));
+    transport.disabled = loading || stopping || !pads().some(pad => !unavailable.has(pad.id));
     const silentStage = view === 'song' && playing && !audible;
+    scheduleDisplay();
     buttonContent(transport, playing ? (silentStage ? 'Pausa bucles en silenci' : 'Pausa-ho tot') : 'Reprodueix els cubs', playing ? 'pause' : 'play');
     if ('mediaSession' in navigator) {
       try { navigator.mediaSession.playbackState = playing || !player.paused ? 'playing' : 'paused'; }
@@ -2195,11 +2277,17 @@ class BitboxTimeline {
     syncLive();
   }
 
+  async function unlockLivePlayback() {
+    const take = songRecording;
+    await engine.unlock();
+    return songRecording === take && take?.phase !== 'stopping';
+  }
+
   async function playPads() {
-    if (loading) return;
+    if (loading || songRecording?.phase === 'stopping') return;
     beginLive();
     try {
-      await engine.unlock();
+      if (!await unlockLivePlayback()) return;
       const available = pads().filter(pad => !unavailable.has(pad.id));
       const previous = available.filter(pad => replaySet.includes(pad.id));
       for (const pad of previous.length ? previous : available) engine.play(pad.id);
@@ -2209,11 +2297,11 @@ class BitboxTimeline {
   }
 
   async function togglePad(pad) {
-    if (unavailable.has(pad.id)) return;
+    if (unavailable.has(pad.id) || songRecording?.phase === 'stopping') return;
     beginLive();
     try {
       if (engine.isPlaying(pad.id)) engine.pause(pad.id);
-      else { await engine.unlock(); engine.play(pad.id); }
+      else if (await unlockLivePlayback()) engine.play(pad.id);
       updateAudioControls();
       syncLive();
     } catch { say('No s’ha pogut reproduir aquest cub.', true); }
@@ -2221,13 +2309,13 @@ class BitboxTimeline {
 
   const muteWrites = new Map();
   async function toggleMute(pad, trigger = false) {
-    if (unavailable.has(pad.id)) return;
+    if (unavailable.has(pad.id) || songRecording?.phase === 'stopping') return;
     const playing = engine.isPlaying(pad.id);
     const muted = trigger && !playing ? false : !isMuted(pad);
     beginLive();
     if (!muted && (playing || trigger)) {
       try {
-        await engine.unlock();
+        if (!await unlockLivePlayback()) return;
         if (!playing) engine.play(pad.id);
       }
       catch { say('No s’ha pogut reproduir aquest cub.', true); return; }
@@ -2269,7 +2357,14 @@ class BitboxTimeline {
     unavailable.clear();
     replaySet = [];
     project = item;
-    for (const pad of pads()) await preparePad(pad);
+    let sliceStart = performance.now();
+    for (const pad of pads()) {
+      await preparePad(pad);
+      if (performance.now() - sliceStart >= 16) {
+        await new Promise(resolve => setTimeout(resolve, 0));
+        sliceStart = performance.now();
+      }
+    }
     if (unavailable.size) say('Hi ha cubs que aquest navegador no pot llegir.', true);
     savePreferences({ project: item.id });
     renderProjects();
@@ -2310,10 +2405,17 @@ class BitboxTimeline {
     updateAudioControls();
   }
 
+  function paintPadTempo(pad, tile, bpm) {
+    const state = engine.isPlaying(pad.id) ? (isMuted(pad) ? 'En silenci' : 'En bucle') : 'En pausa';
+    tile.querySelector('[data-field="state"]').textContent = unavailable.has(pad.id) ? 'Àudio no disponible' : `${state} · ${bpm} BPM`;
+    paintLivePadTempo(pad, tile);
+  }
+
   function setPerformanceTempo(pad, bpm) {
     if (songRecording?.phase !== 'active' || !Number.isFinite(bpm)) return;
     engine.changeSpeed(pad.id, Math.max(60, Math.min(180, Math.round(bpm))));
-    updateAudioControls();
+    const tile = padElements.get(pad.id);
+    if (tile) paintPadTempo(pad, tile, performanceTempo(pad));
   }
 
   function setView(next) {
@@ -2422,6 +2524,7 @@ class BitboxTimeline {
   }
 
   function paintPadCapture(message) {
+    scheduleDisplay();
     const phase = padRecording?.phase;
     const active = phase === 'active';
     const record = $('record');
@@ -2824,13 +2927,21 @@ class BitboxTimeline {
 
   function openPattern(preset, pad = null) {
     const initial = pad?.preset === preset ? patternFor(preset, pad.pattern) : BitboxAudio.pattern(preset);
-    editingPattern = { preset, pad, pattern: JSON.parse(JSON.stringify(initial)) };
-    $('pattern-title').textContent = preset === 'bass' ? 'Crea el teu baix' : `Patró de ${BitboxAudio.presets[preset].name.toLocaleLowerCase('ca')}`;
-    $('pattern-help').textContent = preset === 'bass' ? 'Tria una nota o un silenci per a cada pas. Toca la intensitat per canviar-la.' : 'Toca un pas per passar de silenci a suau, mitjà i fort.';
+    const instrument = BitboxAudio.presets[preset];
+    const pattern = JSON.parse(JSON.stringify(initial));
+    const notes = instrument.firstOctave != null ? pattern[preset] : null;
+    editingPattern = { preset, pad, pattern, notes };
+    $('pattern-title').textContent = notes ? instrument.name : `Patró de ${instrument.name.toLocaleLowerCase('ca')}`;
+    $('pattern-help').textContent = notes ? 'Tria una nota o un silenci per a cada pas. Toca la intensitat per canviar-la.' : 'Toca un pas per passar de silenci a suau, mitjà i fort.';
     $('pattern-tempo').value = padTempo(pad || replacement);
-    $('pattern-octave').value = '2';
-    $('pattern-octave-field').hidden = preset !== 'bass';
-    $('pattern-bass-steps').hidden = preset !== 'bass';
+    if (notes) {
+      const octaves = [instrument.firstOctave, instrument.firstOctave + 1];
+      $('pattern-octave').replaceChildren(...octaves.map(n => new Option(`Octava ${n}`, n)));
+      const firstNote = notes.find(entry => entry != null);
+      if (firstNote) $('pattern-octave').value = Math.floor(firstNote.note / 12) - 1;
+    }
+    $('pattern-octave-field').hidden = !notes;
+    $('pattern-bass-steps').hidden = !notes;
     $('pattern-save').textContent = pad ? 'Desa el patró' : 'Afegeix el cub';
     $('pattern-status').textContent = '';
     renderPatternStaff();
@@ -2852,12 +2963,12 @@ class BitboxTimeline {
     const fragment = document.createDocumentFragment();
     fragment.append(labelCell('step-lane', 'Pas'));
     for (let step = 1; step <= 8; step++) fragment.append(labelCell('step-number', step));
-    if (pattern.bass) {
+    if (editingPattern.notes) {
       staff.setAttribute('aria-hidden', 'true');
       const first = (Number($('pattern-octave').value) + 1) * 12;
       for (let note = first + 11; note >= first; note--) {
         fragment.append(labelCell('step-lane', pitchLabel(note)));
-        pattern.bass.forEach((entry, step) => {
+        editingPattern.notes.forEach((entry, step) => {
           const cell = labelCell(`note-cell${pitchNames[note % 12].includes('♯') ? ' accidental' : ''}`, '');
           cell.dataset.note = note;
           cell.dataset.step = step;
@@ -2894,14 +3005,15 @@ class BitboxTimeline {
   function renderBassSteps() {
     const field = $('pattern-bass-steps');
     field.replaceChildren();
-    editingPattern.pattern.bass?.forEach((entry, step) => {
+    editingPattern.notes?.forEach((entry, step) => {
       const card = document.createElement('div');
       card.className = 'bass-step';
       const select = document.createElement('select');
       select.dataset.bassNote = step;
       select.setAttribute('aria-label', `Nota del pas ${step + 1}`);
       select.add(new Option('Silenci', ''));
-      for (let note = 36; note < 60; note++) select.add(new Option(pitchLabel(note), note));
+      const lowest = (BitboxAudio.presets[editingPattern.preset].firstOctave + 1) * 12;
+      for (let note = lowest; note < lowest + 24; note++) select.add(new Option(pitchLabel(note), note));
       select.value = entry?.note ?? '';
       const velocity = document.createElement('button');
       velocity.type = 'button';
@@ -3902,6 +4014,7 @@ class BitboxTimeline {
       : liveSnapshot;
     clearTimeout(capture.timer);
     capture.phase = 'stopping';
+    pausePads();
     paintSong('Preparant la presa per escoltar-la i descarregar-la…');
     try {
       const result = await engine.stopSongRecording();
@@ -3923,27 +4036,14 @@ class BitboxTimeline {
     const take = selectedTake();
     const source = take && (voice ? take.voice : take.mix);
     if (!source) return;
-    const button = $(voice ? 'voice-export' : 'take-export');
-    button.disabled = true;
-    try {
-      let blob = source;
-      if (!source.type.includes('wav')) {
-        try { blob = await engine.toWav(source); }
-        catch { /* Use the browser's original recording format. */ }
-      }
-      const extension = BitboxAudio.extension(blob).replace(/^\./, '');
-      const name = `${project.name}-${take.name}${voice ? '-veu' : ''}`.replace(/[<>:"/\\|?*\u0000-\u001F]/g, '-');
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `${name}.${extension}`;
-      document.body.append(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 30000);
-      say(`Descàrrega preparada · ${extension.toUpperCase()}`);
-    } catch { say('No s’ha pogut exportar l’àudio.', true); }
-    finally { button.disabled = !(voice ? selectedTake()?.voice : selectedTake()); }
+    const session = { kind: 'wav', take, name: project.name, voice };
+    openExportDialog(session, voice ? 'Exporta la veu' : 'Exporta la mescla');
+    $('video-render').hidden = true;
+    $('video-status').textContent = 'Preparant l’àudio…';
+    let blob = source;
+    try { blob = await engine.toWav(source); }
+    catch { /* Offer the original recording when decoding is unavailable. */ }
+    if (sharing === session) finishShare(session, blob);
   }
 
   // The recorder chooses its container and codecs before encoding starts.
@@ -3999,23 +4099,31 @@ class BitboxTimeline {
     const type = shareFormat(kind, take.mix);
     if (!type) return;
     const ext = shareExtension(type).toUpperCase();
-    sharing = { kind, take, name: project.name, type, job: null, url: null, imageVersion: 0 };
     const video = kind === 'video';
-    $('video-title').textContent = video ? `Vídeo amb portada · ${ext}` : `Àudio lleuger · ${ext}`;
+    openExportDialog({ kind, take, name: project.name, type, imageVersion: 0 }, video ? `Vídeo amb portada · ${ext}` : `Àudio lleuger · ${ext}`);
+    const direct = !video && type.split(';')[0] === take.mix.type.split(';')[0];
+    $('video-status').textContent = direct ? 'La presa ja està comprimida.' : 'Mantén oberta aquesta finestra. Preparar el fitxer dura aproximadament el mateix que la presa.';
+    if (direct) finishShare(sharing, take.mix);
+  }
+
+  function openExportDialog(session, title) {
+    sharing = session;
+    const video = session.kind === 'video';
+    $('video-title').textContent = title;
     $('video-cover').hidden = !video;
     $('cover-field').hidden = !video;
     $('cover-file').value = '';
     $('cover-file').disabled = false;
-    if (video) coverArt($('video-cover'), project.name, take.name);
+    if (video) coverArt($('video-cover'), session.name, session.take.name);
     $('video-progress').hidden = true;
     $('video-download').hidden = true;
+    $('file-share').hidden = $('file-copy').hidden = $('file-copy-help').hidden = true;
+    $('file-share').disabled = $('file-copy').disabled = false;
     $('video-render').hidden = false;
     $('video-render').disabled = false;
     $('video-cancel').textContent = 'Tanca';
-    const direct = !video && type.split(';')[0] === take.mix.type.split(';')[0];
-    $('video-status').textContent = direct ? 'La presa ja està comprimida i es pot descarregar directament.' : 'Mantén oberta aquesta finestra. Preparar el fitxer dura aproximadament el mateix que la presa.';
+    $('video-status').textContent = '';
     $('video-dialog').showModal();
-    if (direct) finishShare(sharing, take.mix);
   }
 
   function disposeRender(job) {
@@ -4032,20 +4140,53 @@ class BitboxTimeline {
   }
 
   function finishShare(session, blob) {
-    const ext = shareExtension(blob.type);
-    const filename = (session.name + '-' + session.take.name).replace(/[<>:"/\\|?*\x00-\x1F]/g, '-');
-    session.url = URL.createObjectURL(blob);
+    const ext = session.kind === 'project' ? 'bitbox' : session.kind === 'video' ? shareExtension(blob.type) : BitboxAudio.extension(blob);
+    const stem = session.take ? session.name + '-' + session.take.name + (session.voice ? '-veu' : '') : session.name;
+    const filename = stem.replace(/[<>:"/\\|?*\x00-\x1F]/g, '-') + '.' + ext;
+    const mime = ext === 'm4a' ? 'audio/mp4' : ext === 'wav' ? 'audio/wav' : blob.type.split(';')[0];
+    session.file = new File([blob], filename, { type: mime });
+    session.url = URL.createObjectURL(session.file);
     const link = $('video-download');
     link.href = session.url;
-    link.download = filename + '.' + ext;
+    link.download = filename;
     link.textContent = 'Descarrega ' + ext.toUpperCase();
     link.hidden = false;
     $('video-render').hidden = true;
     $('video-progress').hidden = true;
     $('video-cancel').textContent = 'Tanca';
     $('video-status').textContent = `Fitxer preparat · ${(blob.size / 1000000).toLocaleString('ca', {maximumFractionDigits: 2})} MB`;
-    link.focus();
+    const file = session.file;
+    try { $('file-share').hidden = !(navigator.share && navigator.canShare?.({ files: [file] })); } catch { $('file-share').hidden = true; }
+    try { $('file-copy').hidden = !(navigator.clipboard?.write && globalThis.ClipboardItem?.supports?.(file.type)); } catch { $('file-copy').hidden = true; }
+    $('file-copy-help').hidden = !$('file-copy').hidden;
+    ($('file-share').hidden ? link : $('file-share')).focus();
   }
+
+  async function sendExport(copy) {
+    const session = sharing;
+    if (!session?.file || session.sending) return;
+    session.sending = true;
+    $('file-share').disabled = $('file-copy').disabled = true;
+    try {
+      const file = session.file;
+      if (copy) {
+        await navigator.clipboard.write([new ClipboardItem({ [file.type]: file })]);
+        if (sharing === session) $('video-status').textContent = 'Fitxer copiat. Enganxa’l en una app que accepti aquest format.';
+      } else {
+        await navigator.share({ files: [file] });
+      }
+    } catch (error) {
+      if (sharing === session && error.name !== 'AbortError') {
+        $('video-status').textContent = copy ? 'No s’ha pogut copiar el fitxer. Pots compartir-lo o descarregar-lo.' : 'No s’ha pogut compartir el fitxer. Pots descarregar-lo i adjuntar-lo.';
+        $('file-copy-help').hidden = false;
+      }
+    } finally {
+      session.sending = false;
+      if (sharing === session) $('file-share').disabled = $('file-copy').disabled = false;
+    }
+  }
+  $('file-share').addEventListener('click', () => void sendExport(false));
+  $('file-copy').addEventListener('click', () => void sendExport(true));
 
   async function renderShare() {
     const session = sharing;
@@ -4240,12 +4381,8 @@ class BitboxTimeline {
   $('project-export').addEventListener('click', () => {
     try {
       const bundle = projectBundle(project, pads(), takes());
-      const link = document.createElement('a');
-      const url = URL.createObjectURL(bundle);
-      link.href = url;
-      link.download = project.name.replace(/[<>:"/\\|?*\x00-\x1f]/g, '-') + '.bitbox';
-      document.body.append(link); link.click(); link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      openExportDialog({ kind: 'project', name: project.name }, 'Exporta el projecte');
+      finishShare(sharing, bundle);
       $('project-file-status').textContent = 'Còpia del projecte preparada.';
     } catch { $('project-file-status').textContent = 'No s’ha pogut preparar la còpia del projecte.'; }
   });
@@ -4421,10 +4558,10 @@ class BitboxTimeline {
     if (!cell || !editingPattern || writing) return;
     const step = Number(cell.dataset.step);
     const pattern = editingPattern.pattern;
-    if (pattern.bass) {
+    if (editingPattern.notes) {
       const note = Number(cell.dataset.note);
-      const current = pattern.bass[step];
-      pattern.bass[step] = current?.note === note ? null : { note, velocity: current?.velocity ?? 2 };
+      const current = editingPattern.notes[step];
+      editingPattern.notes[step] = current?.note === note ? null : { note, velocity: current?.velocity ?? 2 };
       renderPatternStaff();
       renderBassSteps();
       return;
@@ -4437,7 +4574,7 @@ class BitboxTimeline {
   $('pattern-bass-steps').addEventListener('change', event => {
     if (!event.target.matches('[data-bass-note]')) return;
     const step = Number(event.target.dataset.bassNote);
-    const entries = editingPattern.pattern.bass;
+    const entries = editingPattern.notes;
     entries[step] = event.target.value ? { note: Number(event.target.value), velocity: entries[step]?.velocity ?? 2 } : null;
     if (entries[step]) $('pattern-octave').value = Math.floor(entries[step].note / 12) - 1;
     paintBassVelocity(event.target.parentElement.querySelector('[data-bass-velocity]'), entries[step]);
@@ -4446,7 +4583,7 @@ class BitboxTimeline {
   $('pattern-bass-steps').addEventListener('click', event => {
     const button = event.target.closest('[data-bass-velocity]');
     if (!button) return;
-    const entry = editingPattern.pattern.bass[Number(button.dataset.bassVelocity)];
+    const entry = editingPattern.notes[Number(button.dataset.bassVelocity)];
     if (!entry) return;
     entry.velocity = entry.velocity % 3 + 1;
     paintBassVelocity(button, entry);
@@ -4846,32 +4983,46 @@ class BitboxTimeline {
     }
   }
 
-  function tick(now) {
-    if (now - lastFrame >= 85) {
-      lastFrame = now;
-      for (const [padId, tile] of padElements) tile.style.setProperty('--phase', engine.phase(padId));
-      if (padRecording?.phase === 'active') {
-        const recording = padRecording;
-        const musicalTime = recording.gridStart == null ? elapsed(recording.start) : engine.context.currentTime - recording.gridStart;
-        $('record-time').textContent = musicalTime < 0 ? `−${Math.ceil(-musicalTime / (60 / recording.tempo))}` : clock(musicalTime);
-        if (recording.gridStart != null && musicalTime >= 0) {
-          const bar = Math.floor(musicalTime / (240 / recording.tempo)) + 1;
-          if (recording.displayBar !== bar) {
-            recording.displayBar = bar;
-            $('capture-status').textContent = `Gravant el compàs ${bar} · ${recording.tempo} BPM`;
-          }
-        }
-        $('mic-level').style.setProperty('--level', Math.min(1, engine.micLevel() * 5));
-      }
-      if (songRecording?.phase === 'active') $('song-time').textContent = clock(elapsed(songRecording.start));
-      if (!loading && (view === 'song' || songRecording)) syncLive();
-    }
-    requestAnimationFrame(tick);
+  function scheduleDisplay() {
+    const active = padRecording?.phase === 'active' || songRecording?.phase === 'active' ||
+      (playingTiles.size && ((view === 'song' && timelineVisible) ||
+        !viewportObserver || [...playingTiles.values()].some(bar => visibleTiles.has(bar.parentElement))));
+    if (active && !document.hidden) {
+      if (!displayTimer) displayTimer = setTimeout(tick, 100);
+    } else if (displayTimer) { clearTimeout(displayTimer); displayTimer = 0; }
   }
 
+  function tick() {
+    displayTimer = 0;
+    if (document.hidden) return;
+    for (const [padId, bar] of playingTiles) {
+      if (!viewportObserver || visibleTiles.has(bar.parentElement)) bar.style.transform = `scaleX(${engine.phase(padId)})`;
+    }
+    if (padRecording?.phase === 'active') {
+      const recording = padRecording;
+      const musicalTime = recording.gridStart == null ? elapsed(recording.start) : engine.context.currentTime - recording.gridStart;
+      $('record-time').textContent = musicalTime < 0 ? `−${Math.ceil(-musicalTime / (60 / recording.tempo))}` : clock(musicalTime);
+      if (recording.gridStart != null && musicalTime >= 0) {
+        const bar = Math.floor(musicalTime / (240 / recording.tempo)) + 1;
+        if (recording.displayBar !== bar) {
+          recording.displayBar = bar;
+          $('capture-status').textContent = `Gravant el compàs ${bar} · ${recording.tempo} BPM`;
+        }
+      }
+      $('mic-level').style.setProperty('--level', Math.min(1, engine.micLevel() * 5));
+    }
+    if (songRecording?.phase === 'active') $('song-time').textContent = clock(elapsed(songRecording.start));
+    if (!loading && view === 'song' && timelineVisible && !timeline.saved && liveStart != null && performance.now() >= nextTimelinePaint) {
+      nextTimelinePaint = performance.now() + (padElements.size > 16 ? 250 : 100);
+      timeline.duration = Math.max(timeline.duration, elapsed(liveStart));
+      timeline.schedule();
+    }
+    scheduleDisplay();
+  }
+
+  document.addEventListener('visibilitychange', scheduleDisplay);
   paintPadCapture('');
   void initialize().catch(() => say('Bitbox no s’ha pogut iniciar. Torna a carregar la pàgina.', true));
-  requestAnimationFrame(tick);
 })();
 
   </script>
