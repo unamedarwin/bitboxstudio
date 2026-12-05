@@ -190,6 +190,9 @@
     .song-header { justify-content: space-between; margin-bottom: .85rem; }
     .song-header .small { margin-top: .25rem; }
     .voice-option { display: inline-flex; min-height: 2.75rem; align-items: center; gap: .5rem; padding: .35rem .5rem; cursor: pointer; }
+    #song-record { min-inline-size: 9.5rem; }
+    #song-rec-indicator { display: inline-flex; gap: .38rem; align-items: center; color: var(--pink); font-weight: 720; }
+    #song-rec-indicator::before { content: ''; width: .6rem; height: .6rem; background: currentColor; border-radius: 50%; }
     #song-time { margin-left: auto; color: var(--pink); }
     #song-status { min-height: 1.25rem; margin-top: .55rem; }
     #jump-take { margin-top: .55rem; }
@@ -224,9 +227,12 @@
     .capture-card { padding: .85rem; border: 1px solid var(--line); background: var(--base); border-radius: .8rem; }
     #pad-trim { min-width: 0; margin: .8rem 0; padding: .7rem; border: 1px solid var(--line); border-radius: .7rem; }
     .clip-position { margin-top: .75rem; }
-    .clip-position h3 { margin: 0 0 .25rem; font-size: .98rem; }
+    #source-trim { margin-block: .4rem; }
+    #source-trim summary { display: list-item; padding-block: .7rem; cursor: pointer; }
+    #clip-position-track:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
     .clip-position-ruler { display: flex; padding-top: .25rem; font: .78rem var(--mono); color: var(--muted); }
     .clip-position-ruler span { flex: 1 1 0; min-width: 0; }
+    .clip-position-ruler[data-unit="seconds"] span:last-child { text-align: right; }
     #clip-position-track {
       position: relative; min-height: 3.25rem; border: 1px solid var(--line); border-radius: .5rem; overflow: hidden;
       background: repeating-linear-gradient(to right, #5b6173 0 1px, transparent 1px calc(100% / var(--position-bars, 1))),
@@ -236,13 +242,14 @@
     #clip-position-track[data-dragging="true"] { cursor: grabbing; }
     #clip-position-block { position: absolute; inset-block: .22rem; left: var(--position-start, 0%); width: var(--position-width, 0%); min-width: 2px; border-radius: .25rem; overflow: hidden; background: #394a2b; border: 1px solid var(--lime); }
     #clip-position-block canvas { display: block; width: 100%; height: 100%; pointer-events: none; }
-    .clip-position-controls { display: flex; align-items: end; gap: .35rem; margin-block: .35rem; }
+    .clip-position-controls { display: flex; flex-wrap: wrap; align-items: end; gap: .35rem; margin-block: .35rem; }
     .clip-position-controls .dialog-field { max-width: 9.5rem; min-width: 0; margin: 0; }
     .clip-position-controls .dialog-field input { width: 100%; }
     #clip-position-result { display: block; margin-block: .35rem; }
-    #trim-wave { display: block; width: 100%; height: 3.1rem; border-radius: .35rem; background: var(--base); }
-    .trim-row { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) 5rem; gap: .45rem; align-items: center; margin: .45rem 0; }
-    .trim-row input { min-width: 0; width: 100%; }
+    #trim-wave { display: block; width: 100%; height: 4.5rem; margin-block: .4rem; border-radius: .35rem; background: var(--base); touch-action: pan-y; cursor: crosshair; }
+    #trim-wave[data-edge] { cursor: ew-resize; }
+    .trim-row { display: flex; flex-wrap: wrap; align-items: end; gap: .55rem; margin: .45rem 0; }
+    .trim-row label { display: grid; gap: .2rem; }
     #slice-wave {
       display: block; width: 100%; height: 6rem; margin-block: .75rem; background: var(--base); border-radius: .55rem;
       cursor: crosshair; touch-action: pan-y; user-select: none;
@@ -266,6 +273,20 @@
     .preset-base { grid-column: 1 / -1; }
     #import { width: 100%; }
     #pattern-dialog { width: min(45rem, calc(100% - 1.5rem)); }
+    #melody-dialog { --mint: #6ee0d1; width: min(38rem, calc(100% - 1.5rem)); }
+    #melody-dialog .capture-controls { flex-wrap: wrap; margin-block: .75rem; }
+    #melody-time { color: var(--pink); white-space: nowrap; }
+    #melody-status:not(:empty) { margin-block: .65rem; }
+    #sing-melody { width: 100%; margin-top: .55rem; }
+    .melody-paper { overflow-x: auto; margin-block: .35rem .7rem; background: var(--base); border: 1px solid var(--line); border-radius: .65rem; }
+    #melody-notes { display: flex; padding: 0 .45rem; width: max-content; min-width: 100%; background-image: repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px 10px); background-position: 0 var(--staff-top); background-size: 100% 41px; background-repeat: no-repeat; }
+    .melody-note { display: flex; flex-direction: column; justify-content: flex-end; flex: none; position: relative; border: 0; border-radius: .4rem; background: transparent; padding: 0 .2rem .25rem; font: 700 .8rem var(--mono); color: var(--muted); white-space: nowrap; }
+    .melody-note svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; color: var(--mint); }
+    .melody-note[aria-pressed="true"] { background: #6ee0d122; color: var(--mint); }
+    .melody-note.is-sounding { box-shadow: inset 0 -3px var(--lime); }
+    .melody-note:focus-visible { outline-offset: -3px; }
+    .melody-edit { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .7rem; }
+    #melody-pitch { width: auto; min-width: 5.2rem; }
     .folder-sound { border: 1px solid var(--line); border-radius: .65rem; margin: .85rem 0 .45rem; min-inline-size: 0; padding: .65rem; }
     .folder-sound legend { padding-inline: .3rem; font-size: .9rem; font-weight: 750; }
     .folder-sound p { margin: .1rem 0 .5rem; }
@@ -490,9 +511,11 @@
 
     <div class="workspace" id="song-tools">
       <div class="song-controls">
-        <button type="button" id="song-record" class="record-button"><svg class="ico" aria-hidden="true"><use href="#i-record" data-icon/></svg><span data-label>Grava la cançó</span></button>
+        <button type="button" id="song-record" class="record-button" aria-describedby="song-status"><svg class="ico" aria-hidden="true"><use href="#i-record" data-icon/></svg><span data-label>Grava la cançó</span></button>
+        <button type="button" class="primary" id="song-stop" aria-describedby="song-status" hidden disabled><svg class="ico" aria-hidden="true"><use href="#i-stop"/></svg><span data-label>Atura i desa</span></button>
         <label class="voice-option" for="song-voice"><input type="checkbox" id="song-voice"> Amb veu</label>
         <label class="voice-option" id="song-clean-field" for="song-voice-clean"><input type="checkbox" id="song-voice-clean"> Redueix el soroll</label>
+        <span id="song-rec-indicator" aria-hidden="true" hidden>Gravant</span>
         <output class="timer" id="song-time" aria-label="Temps de gravació de la cançó">00:00</output>
       </div>
       <p class="small" id="song-status" role="status">Prem Grava la cançó i activa els sons a mesura que toques.</p>
@@ -647,6 +670,7 @@
       <p class="small" id="capture-status" role="status">Torna a prémer el botó per aturar la gravació.</p>
       <label id="record-sync-field" class="voice-option" hidden><input type="checkbox" id="record-sync"><span id="record-sync-label">Ajusta al compàs</span></label>
       <p class="small">Els cubs continuen sonant. Posa’t auriculars perquè el micròfon no capti el beat dels altaveus.</p>
+      <button type="button" id="sing-melody" data-preset="melody"><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg> Canta una melodia</button>
     </div>
     <div class="presets" aria-label="Sons predefinits">
       <button type="button" class="preset-base" data-preset="base" style="--preset:var(--lime)"><svg class="ico" aria-hidden="true"><use href="#i-wave"/></svg> Base rítmica</button>
@@ -696,9 +720,29 @@
       <label class="dialog-field" for="pad-name">Nom del cub <input type="text" id="pad-name" maxlength="48" required autocomplete="off"></label>
       <fieldset id="pad-trim" hidden>
         <legend>Fragment del so</legend>
-        <canvas id="trim-wave" width="600" height="50" aria-hidden="true"></canvas>
-        <div class="trim-row"><label for="pad-trim-start">Inici (s)</label><input id="trim-start-range" type="range" min="0" step="0.001" aria-label="Mou l’inici del fragment"><input id="pad-trim-start" class="tempo-input" type="number" min="0" step="0.001" inputmode="decimal"></div>
-        <div class="trim-row"><label for="pad-trim-end">Final (s)</label><input id="trim-end-range" type="range" min="0" step="0.001" aria-label="Mou el final del fragment"><input id="pad-trim-end" class="tempo-input" type="number" min="0" step="0.001" inputmode="decimal"></div>
+        <section id="clip-position-field" class="clip-position" aria-label="Posició del fragment" hidden>
+          <p class="small" id="clip-position-help">Arrossega l’ona cap a l’esquerra per avançar el so o cap a la dreta per retardar-lo.</p>
+          <div class="clip-position-ruler" id="clip-position-ruler" aria-hidden="true"></div>
+          <div id="clip-position-track" role="slider" tabindex="0" aria-label="Desplaça el fragment" aria-describedby="clip-position-help" aria-orientation="horizontal">
+            <div id="clip-position-block"><canvas id="clip-position-wave" width="600" height="48"></canvas></div>
+          </div>
+          <div class="clip-position-controls">
+            <label class="dialog-field" for="clip-position-seconds">Desplaçament (s) <input type="number" id="clip-position-seconds" min="0" max="0" step="0.001" inputmode="decimal" aria-describedby="clip-position-help clip-position-result" required></label>
+            <button type="button" class="icon-button" id="clip-position-earlier" aria-label="Mou el so cinquanta mil·lisegons abans">−</button>
+            <button type="button" class="icon-button" id="clip-position-later" aria-label="Mou el so cinquanta mil·lisegons després">+</button>
+            <label class="dialog-field" for="clip-lead">Silenci al davant (s) <input type="number" id="clip-lead" min="0" max="120" step="0.001" value="0" inputmode="decimal" aria-describedby="clip-position-result"></label>
+          </div>
+        </section>
+        <output id="clip-position-result" class="small" aria-live="polite" hidden></output>
+        <details id="source-trim"><summary>Selecciona un tram</summary>
+          <p class="small">Arrossega sobre l’ona per seleccionar. Mou els extrems per afinar el tall.</p>
+          <canvas id="trim-wave" width="600" height="72" aria-hidden="true"></canvas>
+          <div class="trim-row">
+            <label for="pad-trim-start">Inici (s)<input id="pad-trim-start" class="tempo-input" type="number" min="0" step="0.001" inputmode="decimal"></label>
+            <label for="pad-trim-end">Final (s)<input id="pad-trim-end" class="tempo-input" type="number" min="0" step="0.001" inputmode="decimal"></label>
+            <button type="button" id="trim-all">Tot el so</button>
+          </div>
+        </details>
         <label class="voice-option" for="pad-clean-noise"><input type="checkbox" id="pad-clean-noise"> Redueix el soroll de fons</label>
         <div class="sound-options" aria-label="Compara el fragment">
           <button type="button" id="preview-natural" aria-pressed="false">Escolta l’original</button>
@@ -708,20 +752,6 @@
       <label class="dialog-field" id="pad-loop-field" for="pad-loop">Com segueix el tempo <select id="pad-loop" aria-describedby="pad-tempo-help"><option value="0">Lliure · la velocitat canvia el to</option><option value="preserve">Sense canviar el to · durada lliure</option><option value="1">1 compàs · conserva el to</option><option value="2">2 compassos · conserva el to</option><option value="4">4 compassos · conserva el to</option></select></label>
       <label class="dialog-field" id="pad-shot-pitch-field" for="pad-shot-pitch" hidden>Com segueix el tempo <select id="pad-shot-pitch" aria-describedby="pad-tempo-help"><option value="0">Lliure · la velocitat canvia el to</option><option value="preserve">Sense canviar el to</option></select></label>
       <p class="small" id="pad-tempo-help">Canviar la velocitat també canvia el to.</p>
-        <section id="clip-position-field" class="clip-position" aria-labelledby="clip-position-title" hidden>
-          <h3 id="clip-position-title">Posició al compàs</h3>
-          <p class="small" id="clip-position-help">Arrossega el fragment per moure’l. L’espai buit queda en silenci.</p>
-          <div class="clip-position-ruler" id="clip-position-ruler" aria-hidden="true"></div>
-          <div id="clip-position-track" aria-hidden="true">
-            <div id="clip-position-block"><canvas id="clip-position-wave" width="600" height="48"></canvas></div>
-          </div>
-          <div class="clip-position-controls">
-            <label class="dialog-field" for="clip-position-seconds">Inici del so (s) <input type="number" id="clip-position-seconds" min="0" max="0" step="0.001" inputmode="decimal" aria-describedby="clip-position-help clip-position-result" required></label>
-            <button type="button" class="icon-button" id="clip-position-earlier" aria-label="Mou el so cinquanta mil·lisegons abans">−</button>
-            <button type="button" class="icon-button" id="clip-position-later" aria-label="Mou el so cinquanta mil·lisegons després">+</button>
-          </div>
-        </section>
-        <output id="clip-position-result" class="small" aria-live="polite" hidden></output>
         <p id="trim-listen-status" class="small" role="status"></p>
       </fieldset>
       <label class="dialog-field" for="pad-key">Tecla <input type="text" id="pad-key" maxlength="1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="pad-key-help pad-error"></label>
@@ -755,6 +785,28 @@
     <div class="slice-parts" id="slice-parts" role="group" aria-label="Escolta els trossos"></div>
     <p class="small" id="slice-status" role="status"></p>
     <div class="dialog-actions"><button type="button" data-close="slice-dialog">Cancel·la</button><button type="button" id="slice-save" class="primary" disabled>Crea els cubs</button></div>
+  </dialog>
+
+  <dialog id="melody-dialog" aria-labelledby="melody-title">
+    <div class="dialog-head"><h2 id="melody-title">Canta una melodia</h2><button type="button" class="icon-button" data-close="melody-dialog" aria-label="Tanca"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <p class="small">Canta o taral·leja una nota cada vegada, fins a 20 segons. Si sonen altres cubs, posa’t auriculars.</p>
+    <div class="capture-controls">
+      <button type="button" id="melody-record" class="record-button" autofocus><svg class="ico" aria-hidden="true"><use href="#i-record"/></svg> Grava la melodia</button>
+      <button type="button" id="melody-stop" class="primary" hidden><svg class="ico" aria-hidden="true"><use href="#i-stop"/></svg> Atura i detecta</button>
+      <output id="melody-time" class="timer" aria-label="Segons gravats" aria-live="off" hidden></output>
+      <button type="button" id="melody-import">Tria un àudio…</button>
+      <input id="melody-file" type="file" accept="audio/*,.wav,.mp3,.ogg,.opus,.m4a,.aac,.flac,.webm" hidden>
+    </div>
+    <p class="small" role="status" id="melody-status"></p>
+    <section id="melody-result" aria-label="Melodia detectada" hidden>
+      <p class="small" id="melody-clef"></p>
+      <div class="melody-paper" role="group" aria-label="Notes en ordre. Tria’n una per editar-la."><div id="melody-notes"></div></div>
+      <div class="melody-edit"><label for="melody-pitch" id="melody-pitch-label">Nota</label><select id="melody-pitch"></select><span id="melody-timing" class="small"></span><button type="button" id="melody-remove" class="icon-button" aria-label="Elimina la nota" title="Elimina la nota"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    </section>
+    <div class="dialog-actions">
+      <button type="button" id="melody-preview" disabled>Escolta la melodia</button>
+      <button type="button" id="melody-save" class="primary" disabled>Afegeix el cub</button>
+    </div>
   </dialog>
 
   <dialog id="pattern-dialog" aria-labelledby="pattern-title">
@@ -992,10 +1044,10 @@ class BitboxArrangement {
     this.voice = voice;
     this.master = { initial: engine.level, events: [] };
     this.tracks = new Map();
-    for (const { id, name, color, slot, preset, pattern, blob, bars, trimStart, trimEnd, originalTempo, oneShot, cleanNoise, preservePitch, clipOffsetBeats } of pads) {
+    for (const { id, name, color, slot, preset, pattern, blob, bars, trimStart, trimEnd, originalTempo, oneShot, cleanNoise, preservePitch, clipOffsetBeats, freeOffsetBeats, leadInSeconds } of pads) {
       const pad = engine.pads.get(id);
       if (!pad) continue;
-      const source = { preset, pattern: pattern && JSON.parse(JSON.stringify(pattern)), blob, bars, trimStart, trimEnd, originalTempo, oneShot: Boolean(oneShot), cleanNoise: Boolean(cleanNoise), preservePitch, clipOffsetBeats, tempo: pad.bpm };
+      const source = { preset, pattern: preset === 'melody' ? BitboxAudio.melodyPattern(pattern) : pattern && JSON.parse(JSON.stringify(pattern)), blob, bars, trimStart, trimEnd, originalTempo, oneShot: Boolean(oneShot), cleanNoise: Boolean(cleanNoise), preservePitch, clipOffsetBeats, freeOffsetBeats, leadInSeconds, tempo: pad.bpm };
       const track = { id, name, color, slot, source, baseRate: pad.baseRate, voices: [], entries: [] };
       this.tracks.set(id, track);
       if (pad.voice) this.play(id, pad, this.origin);
@@ -1187,17 +1239,22 @@ class BitboxArrangement {
       if (!track.entries.length) continue;
       const { preset, tempo, pattern, blob, bars, trimStart, trimEnd, oneShot } = track.source;
       const raw = preset ? null : await replay.decodeClip(blob);
+      const melody = preset === 'melody' ? BitboxAudio.melodyPattern(pattern) : null;
+      const baseTempo = melody ? Math.max(50, Math.min(200, Number(tempo) || melody.referenceTempo)) : tempo;
       const buffers = new Map();
       function forVoice(voice) {
-        const bpm = track.source.preservePitch && Number.isFinite(voice.fitTempo) && voice.fitTempo >= 60 && voice.fitTempo <= 180 ? voice.fitTempo : tempo;
+        const bpm = (melody || track.source.preservePitch) && Number.isFinite(voice.fitTempo) && voice.fitTempo >= 60 && voice.fitTempo <= 180 ? voice.fitTempo : baseTempo;
         if (!buffers.has(bpm)) {
-          if (raw && track.source.preservePitch) {
-            const length = Math.max(.001, Math.min(trimEnd ?? raw.duration, raw.duration) - (trimStart ?? 0));
-            const timing = BitboxAudio.clipTiming(bpm, oneShot ? 0 : bars, length, track.source);
-            variantBytes += Math.max(1, Math.round(timing.duration * raw.sampleRate)) * raw.numberOfChannels * 4;
+          if (melody || (raw && track.source.preservePitch)) {
+            if (melody) variantBytes += Math.ceil(melody.duration * melody.referenceTempo / bpm * offline.sampleRate) * 4;
+            else {
+              const length = Math.max(.001, Math.min(trimEnd ?? raw.duration, raw.duration) - (trimStart ?? 0));
+              const timing = BitboxAudio.clipTiming(bpm, oneShot ? 0 : bars, length, track.source);
+              variantBytes += Math.max(1, Math.round(timing.duration * raw.sampleRate)) * raw.numberOfChannels * 4;
+            }
             if (variantBytes > BitboxAudio.maxDecodedBytes) throw new Error('Hi ha massa variants de tempo per preparar aquesta correcció.');
           }
-          buffers.set(bpm, preset ? replay.renderPreset(preset, bpm, pattern)
+          buffers.set(bpm, melody ? replay.renderMelody(bpm, melody) : preset ? replay.renderPreset(preset, bpm, pattern)
             : replay.clipBuffer(raw, bpm, oneShot ? 0 : bars, trimStart, trimEnd, track.source));
         }
         return buffers.get(bpm);
@@ -1270,10 +1327,303 @@ class BitboxArrangement {
   }
 }
 
+class BitboxMelody {
+  static maxSeconds = 20;
+  static minNote = 36;
+  static maxNote = 84;
+
+  static yieldToPage() {
+    return new Promise(resolve => setTimeout(resolve, 0));
+  }
+
+  static async detect(buffer, isCurrent = () => true) {
+    const sourceRate = buffer?.sampleRate;
+    const length = Math.min(buffer?.length ?? 0, Math.floor(sourceRate * this.maxSeconds));
+    if (!isCurrent() || !Number.isFinite(sourceRate) || sourceRate < 2000 ||
+        !(length >= sourceRate * .07) || !buffer.numberOfChannels) return [];
+
+    const rate = Math.min(sourceRate, 8000);
+    const hop = Math.round(rate * .016);
+    const compare = Math.round(rate * .030);
+    // Let the estimator see the real period outside the staff before rejecting it.
+    const minLag = Math.max(2, Math.floor(rate / 1900));
+    const maxLag = Math.ceil(rate / 48);
+    const padding = compare + maxLag + hop;
+    const signal = await this.resample(buffer, length, rate, padding, isCurrent);
+    if (!signal || !isCurrent()) return [];
+
+    const duration = length / sourceRate;
+    const frames = Math.ceil(duration * rate / hop);
+    const energies = new Float32Array(frames);
+    for (let frame = 0; frame < frames; frame++) {
+      const start = padding + frame * hop;
+      let sum = 0;
+      for (let index = start; index < start + hop; index++) sum += signal[index] ** 2;
+      energies[frame] = Math.sqrt(sum / hop);
+    }
+    const levels = energies.slice().sort();
+    const strong = levels[Math.floor(.94 * (levels.length - 1))];
+    const background = levels[Math.floor(.2 * (levels.length - 1))];
+    const gate = Math.max(.0012, strong * .028, Math.min(background * 2.15, strong * .2));
+    if (levels.at(-1) < gate) return [];
+
+    const difference = new Float32Array(maxLag + 2);
+    const pitches = new Float64Array(frames).fill(NaN);
+    let slice = performance.now();
+    for (let frame = 0; frame < frames; frame++) {
+      if (energies[frame] >= gate) {
+        const center = padding + frame * hop + Math.floor(hop / 2);
+        pitches[frame] = this.pitch(signal, center, compare, difference, minLag, maxLag, rate);
+      }
+      if (frame % 8 === 0 && performance.now() - slice > 8) {
+        await this.yieldToPage();
+        if (!isCurrent()) return [];
+        slice = performance.now();
+      }
+    }
+    return isCurrent() ? this.segments(pitches, hop / rate, duration, energies) : [];
+  }
+
+  static async resample(buffer, length, rate, padding, isCurrent) {
+    // Choose the strongest channel instead of risking cancellation in stereo.
+    let data, strongest = -1;
+    for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
+      const samples = buffer.getChannelData(channel);
+      let energy = 0;
+      for (let index = 0; index < length; index += 59) energy += samples[index] ** 2;
+      if (energy > strongest) { data = samples; strongest = energy; }
+    }
+    if (!(strongest > 0) || !isCurrent()) return null;
+
+    const ratio = buffer.sampleRate / rate;
+    const count = Math.floor(length / ratio);
+    const result = new Float32Array(count + padding * 2);
+    const lowCoefficient = 1 - Math.exp(-2 * Math.PI * rate * .37 / buffer.sampleRate);
+    const dcCoefficient = Math.exp(-2 * Math.PI * 35 / rate);
+    let low = 0, high = 0, previous = 0, read = 0, slice = performance.now();
+    for (let index = 0; index < count; index++) {
+      const end = Math.floor((index + 1) * ratio);
+      const size = end - read;
+      let sum = 0;
+      // Low-pass plus averaging limits aliasing without a second full audio buffer.
+      while (read < end) {
+        low += ((data[read++] || 0) - low) * lowCoefficient;
+        sum += low;
+      }
+      const sample = sum / size;
+      high = dcCoefficient * (high + sample - previous);
+      previous = sample;
+      result[padding + index] = high;
+      if (index % 4096 === 0 && performance.now() - slice > 8) {
+        await this.yieldToPage();
+        if (!isCurrent()) return null;
+        slice = performance.now();
+      }
+    }
+    return result;
+  }
+
+  static pitch(samples, center, compare, curve, minLag, maxLag, rate) {
+    // YIN's cumulative-mean normalized difference, with a centered comparison.
+    let cumulative = 0;
+    curve[0] = 1;
+    for (let lag = 1; lag <= maxLag + 1; lag++) {
+      const start = center - Math.floor((compare + lag) / 2);
+      const end = start + compare;
+      let value = 0;
+      for (let index = start; index < end; index++) {
+        const delta = samples[index] - samples[index + lag];
+        value += delta * delta;
+      }
+      cumulative += value;
+      curve[lag] = cumulative > 0 ? value * lag / cumulative : 1;
+    }
+    const depth = lag => {
+      const left = curve[lag - 1], middle = curve[lag], right = curve[lag + 1];
+      const slope = left - 2 * middle + right;
+      return slope > 0 ? Math.max(0, middle - (left - right) ** 2 / (8 * slope)) : middle;
+    };
+    let period = 0, best = 0, minimum = .23;
+    for (let lag = minLag; lag <= maxLag; lag++) {
+      const value = curve[lag];
+      if (value > curve[lag - 1] || value >= curve[lag + 1]) continue;
+      const interpolated = depth(lag);
+      if (!period && interpolated < .16) period = lag;
+      if (interpolated < minimum) { best = lag; minimum = interpolated; }
+    }
+    period ||= best;
+    if (!period) return NaN;
+
+    // A brighter harmonic can precede the real period. Accept its multiple
+    // only if the repeat becomes distinctly more periodic.
+    const first = period;
+    let refined = this.fractionalPeriod(samples, center, compare, first);
+    for (const multiple of [2, 3]) {
+      const nominal = first * multiple;
+      const radius = Math.max(2, Math.round(nominal * .04));
+      let candidate = 0;
+      for (let lag = Math.max(minLag, nominal - radius); lag <= Math.min(maxLag, nominal + radius); lag++) {
+        if (curve[lag] <= curve[lag - 1] && curve[lag] < curve[lag + 1] &&
+            (!candidate || curve[lag] < curve[candidate])) candidate = lag;
+      }
+      if (!candidate) continue;
+      const alternative = this.fractionalPeriod(samples, center, compare, candidate);
+      if (alternative.error < refined.error * .55 && refined.error - alternative.error > .012) {
+        refined = alternative;
+        break;
+      }
+    }
+    const pitch = 69 + 12 * Math.log2(rate / refined.period / 440);
+    const note = Math.round(pitch);
+    return note >= this.minNote && note <= this.maxNote ? pitch : NaN;
+  }
+
+  static fractionalPeriod(samples, center, compare, lag) {
+    const start = center - Math.floor((compare + lag) / 2);
+    const end = start + compare;
+    let difference = 0;
+    for (let index = start; index < end; index++) {
+      const left = samples[index], right = samples[index + lag];
+      difference += (left - right) ** 2;
+    }
+
+    // The true minimum can be between samples. Fit the fractional delay
+    // before comparing harmonics so integer rounding cannot favor an octave.
+    let error = difference, period = lag;
+    for (const direction of [-1, 1]) {
+      let cross = 0, gradient = 0;
+      for (let index = start; index < end; index++) {
+        const shifted = samples[index + lag];
+        const delta = samples[index + lag + direction] - shifted;
+        cross += (samples[index] - shifted) * delta;
+        gradient += delta * delta;
+      }
+      const fraction = gradient ? Math.max(0, Math.min(.5, cross / gradient)) : 0;
+      const residual = difference - 2 * cross * fraction + gradient * fraction * fraction;
+      if (residual < error) { error = residual; period = lag + direction * fraction; }
+    }
+    const whole = Math.floor(period), fraction = period - whole;
+    const before = -fraction * (fraction - 1) * (fraction - 2) / 6;
+    const left = (fraction + 1) * (fraction - 1) * (fraction - 2) / 2;
+    const right = -(fraction + 1) * fraction * (fraction - 2) / 2;
+    const after = (fraction + 1) * fraction * (fraction - 1) / 6;
+    let refined = 0, energy = 0;
+    for (let index = start; index < end; index++) {
+      const sample = samples[index], at = index + whole;
+      const shifted = before * samples[at - 1] + left * samples[at] + right * samples[at + 1] + after * samples[at + 2];
+      refined += (sample - shifted) ** 2;
+      energy += sample * sample + shifted * shifted;
+    }
+    return { period, error: energy > 0 ? refined / energy : 1 };
+  }
+
+  static sharesAttack(left, right, levels) {
+    if (right.from - left.to > 1) return false;
+    let before = 0, after = 0, quiet = Infinity;
+    for (let i = Math.max(left.from, left.to - 5); i < left.to; i++) before = Math.max(before, levels[i]);
+    for (let i = right.from; i < Math.min(right.to, right.from + 5); i++) after = Math.max(after, levels[i]);
+    for (let i = left.to - 1; i <= right.from; i++) quiet = Math.min(quiet, levels[i]);
+    return quiet > Math.min(before, after) * .48;
+  }
+
+  static settles(run, pitches, frames) {
+    let steady = 0;
+    for (let i = run.from; i < run.to; i++) {
+      steady = Math.abs(pitches[i] - run.note) < .28 ? steady + 1 : 0;
+      if (steady >= frames) return true;
+    }
+    return false;
+  }
+
+  static glides(left, right, pitches, window) {
+    const distance = Math.abs(left.note - right.note);
+    if (distance < 1 || distance > 2) return false;
+    const direction = Math.sign(right.note - left.note);
+    const lower = Math.min(left.note, right.note) + .08;
+    const upper = Math.max(left.note, right.note) - .08;
+    let first = 0, previous = 0, count = 0;
+    for (let i = Math.max(left.from, left.to - window); i < Math.min(right.to, right.from + window); i++) {
+      const pitch = pitches[i];
+      if (!(pitch >= lower && pitch <= upper)) { count = 0; continue; }
+      if (!count || direction * (pitch - previous) < -.13) { first = pitch; count = 0; }
+      previous = pitch;
+      if (++count >= 3 && direction * (pitch - first) >= .33) return true;
+    }
+    return false;
+  }
+
+  static segments(pitches, step, duration, levels) {
+    const stable = new Int16Array(pitches.length).fill(-1);
+    for (let index = 0; index < pitches.length; index++) {
+      if (!Number.isFinite(pitches[index])) continue;
+      const nearby = [];
+      for (let offset = -2; offset <= 2; offset++) {
+        const pitch = pitches[index + offset];
+        if (Number.isFinite(pitch)) nearby.push(pitch);
+      }
+      nearby.sort((a, b) => a - b);
+      const middle = nearby[Math.floor(nearby.length / 2)];
+      const close = nearby.filter(pitch => Math.abs(pitch - middle) < .85);
+      stable[index] = Math.round(close.reduce((sum, pitch) => sum + pitch, 0) / close.length);
+    }
+
+    const runs = [];
+    for (let index = 0; index < stable.length;) {
+      const first = index;
+      const note = stable[index++];
+      while (index < stable.length && stable[index] === note) index++;
+      if (note >= 0) runs.push({ note, from: first, to: index });
+    }
+
+    // A brief excursion and return without a settled second pitch is vibrato.
+    const steadyFrames = Math.ceil(.056 / step);
+    for (let index = 1; index < runs.length - 1; index++) {
+      const left = runs[index - 1], middle = runs[index], right = runs[index + 1];
+      const length = middle.to - middle.from;
+      if (left.note !== right.note || Math.abs(left.note - middle.note) !== 1 ||
+          length * step > .15 || length > Math.max(left.to - left.from, right.to - right.from) ||
+          this.settles(middle, pitches, steadyFrames) ||
+          !this.sharesAttack(left, middle, levels) || !this.sharesAttack(middle, right, levels)) continue;
+      let sum = 0, count = 0;
+      for (let frame = left.from; frame < right.to; frame++) {
+        if (Number.isFinite(pitches[frame])) { sum += pitches[frame]; count++; }
+      }
+      const center = Math.round(sum / count);
+      if (center === middle.note) left.note = center;
+      left.to = right.to;
+      runs.splice(index, 2);
+      index--;
+    }
+
+    // Absorb a rising/falling approach into its sustained note only when the
+    // pitch passes continuously between them and there is no separate attack.
+    const glideWindow = Math.ceil(.096 / step);
+    for (let index = runs.length - 2; index >= 0; index--) {
+      const left = runs[index], right = runs[index + 1];
+      const a = (left.to - left.from) * step, b = (right.to - right.from) * step;
+      if (Math.min(a, b) > .192 || Math.max(a, b) < Math.max(.22, Math.min(a, b) * 1.65) ||
+          !this.sharesAttack(left, right, levels) || !this.glides(left, right, pitches, glideWindow)) continue;
+      runs.splice(index, 2, { note: a > b ? left.note : right.note, from: left.from, to: right.to });
+    }
+
+    const events = [];
+    for (const { note, from, to } of runs) {
+      const start = from * step, end = Math.min(duration, to * step);
+      if (end - start < .068) continue;
+      const previous = events.at(-1);
+      if (previous?.note === note && start - previous.end < .03) previous.end = end;
+      else events.push({ note, start, end });
+    }
+    const origin = events[0]?.start ?? 0;
+    return events.map(({ note, start, end }) => ({ note, start: start - origin, end: end - origin }));
+  }
+}
+
 class BitboxAudio {
   static maxPadSeconds = 120;
   static maxSongSeconds = 600;
   static maxDecodedBytes = 96 * 1024 * 1024;
+  static maxMelodySeconds = 20;
 
   static presets = Object.freeze({
     base: { name: "Base bàsica", color: "mint" },
@@ -1283,8 +1633,34 @@ class BitboxAudio {
     bass: { name: "Baix", color: "violet", firstOctave: 2 },
     piano: { name: "Piano elèctric", color: "gold", firstOctave: 3 },
     marimba: { name: "Marimba", color: "peach", firstOctave: 4 },
-    lead: { name: "Sintetitzador solista", color: "blue", firstOctave: 4 }
+    lead: { name: "Sintetitzador solista", color: "blue", firstOctave: 4 },
+    melody: { name: "Melodia", color: "mint" }
   });
+
+  static melodyPattern(pattern) {
+    const invalid = () => { throw new Error('El patró de melodia té notes o temps invàlids.'); };
+    const { version, referenceTempo, duration, notes } = pattern ?? {};
+    if (version !== 1 || !Number.isFinite(referenceTempo) || referenceTempo < 50 || referenceTempo > 200 ||
+        !Number.isFinite(duration) || duration <= 0 || duration > BitboxAudio.maxMelodySeconds ||
+        !Array.isArray(notes) || !notes.length || notes.length > 2000) invalid();
+    const precision = .000001;
+    const normalized = Array.from(notes, item => {
+      const { note, start, end } = item ?? {};
+      if (!Number.isInteger(note) || note < 36 || note > 84 ||
+          !Number.isFinite(start) || !Number.isFinite(end) || start < -precision || end > duration + precision) invalid();
+      const first = Math.max(0, start);
+      const last = Math.min(duration, end);
+      if (last <= first) invalid();
+      return { note, start: first, end: last };
+    }).sort((a, b) => a.start - b.start);
+    let tail = 0;
+    for (const note of normalized) {
+      if (note.start < tail - precision || note.end <= tail) invalid();
+      note.start = Math.max(tail, note.start);
+      tail = note.end;
+    }
+    return { version, referenceTempo, duration, notes: normalized };
+  }
 
   static pattern(preset) {
     const pattern = {};
@@ -1408,11 +1784,24 @@ class BitboxAudio {
     const beat = 60 / tempo;
     const grid = bars > 0;
     const originalTempo = Math.min(200, Math.max(50, Number(options.originalTempo) || tempo));
-    const duration = grid ? bars * 240 / tempo : sourceSeconds * (options.preservePitch ? originalTempo / tempo : 1);
-    const maxOffset = grid ? Math.max(0, duration - Math.min(sourceSeconds, .025)) : 0;
-    const requested = Number.isFinite(options.clipOffsetBeats) ? options.clipOffsetBeats * beat : 0;
-    const offset = Math.min(maxOffset, Math.max(0, requested));
-    return { duration, offset, offsetBeats: offset / beat, maxOffset, audibleDuration: Math.min(sourceSeconds, duration - offset) };
+    const cycle = grid ? bars * 240 / tempo : sourceSeconds * (options.preservePitch ? originalTempo / tempo : 1);
+    const playbackRate = grid ? 1 : BitboxAudio.clipPlaybackRate(tempo, originalTempo, options);
+    const bufferBeat = beat * playbackRate;
+    const seconds = Number.isFinite(options.leadInSeconds) ? Math.min(BitboxAudio.maxPadSeconds, Math.max(0, options.leadInSeconds)) : 0;
+    const lead = seconds * playbackRate;
+    const minimumSound = Math.min(sourceSeconds, cycle, .025);
+    const minOffset = minimumSound - sourceSeconds - lead;
+    const maxOffset = cycle - minimumSound;
+    // Older projects can keep an inactive bar offset on a free loop or one-shot.
+    const beats = grid ? options.clipOffsetBeats : options.freeOffsetBeats;
+    const offset = Math.max(minOffset, Math.min(maxOffset, Number.isFinite(beats) ? beats * bufferBeat : 0));
+    const skip = Math.max(0, -(lead + offset));
+    const audibleDuration = Math.min(sourceSeconds - skip, cycle - Math.max(0, offset));
+    const audibleStart = Math.max(0, lead + offset);
+    const barLength = 4 * beat;
+    const cycleBars = grid ? Math.max(bars, Math.ceil((audibleStart + audibleDuration) / barLength - 1e-9)) : 0;
+    const duration = grid ? cycleBars * barLength : cycle + lead;
+    return { duration, cycleBars, audibleStart, offset, offsetBeats: offset / bufferBeat, minOffset, maxOffset, skip, audibleDuration };
   }
 
   static clipPlaybackRate(bpm, originalTempo, { preset, bars, oneShot, preservePitch } = {}) {
@@ -1428,11 +1817,12 @@ class BitboxAudio {
     const timing = BitboxAudio.clipTiming(bpm, bars, (last - first) / rate, options);
     const length = Math.max(1, Math.round(timing.duration * rate));
     if (length * original.numberOfChannels * 4 > BitboxAudio.maxDecodedBytes) throw new Error("El fragment ajustat necessita massa memòria. Prova un so més curt.");
-    const writeAt = Math.min(length - 1, Math.round(timing.offset * rate));
-    const count = Math.min(length - writeAt, last - first);
+    const writeAt = Math.min(length - 1, Math.round(timing.audibleStart * rate));
+    const readAt = Math.min(last - 1, first + Math.round(timing.skip * rate));
+    const count = Math.min(length - writeAt, last - readAt, Math.max(1, Math.round(timing.audibleDuration * rate)));
     const result = this.context.createBuffer(original.numberOfChannels, length, rate);
     for (let channel = 0; channel < result.numberOfChannels; channel++) {
-      result.copyToChannel(original.getChannelData(channel).subarray(first, first + count), channel, writeAt);
+      result.copyToChannel(original.getChannelData(channel).subarray(readAt, readAt + count), channel, writeAt);
     }
     this.fadeLoopEdges(result, count, writeAt);
     if (options.cleanNoise) BitboxVoiceCleaner.buffer(result, writeAt, count);
@@ -1441,11 +1831,13 @@ class BitboxAudio {
 
   clipPeaks(buffer) {
     const peaks = new Float32Array(180);
-    const samples = buffer.getChannelData(0);
-    const stride = Math.max(1, Math.floor(samples.length / (peaks.length * 160)));
-    for (let i = 0; i < samples.length; i += stride) {
-      const bin = Math.floor(i * peaks.length / samples.length);
-      peaks[bin] = Math.max(peaks[bin], Math.abs(samples[i]));
+    const stride = Math.max(1, Math.floor(buffer.length / (peaks.length * 160)));
+    for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
+      const samples = buffer.getChannelData(channel);
+      for (let i = 0; i < samples.length; i += stride) {
+        const bin = Math.floor(i * peaks.length / samples.length);
+        peaks[bin] = Math.max(peaks[bin], Math.abs(samples[i]));
+      }
     }
     return peaks;
   }
@@ -1478,12 +1870,15 @@ class BitboxAudio {
     return path;
   }
 
-  async register(id, { preset, tempo = 96, originalTempo = 96, pattern, blob, bars = 0, trimStart, trimEnd, oneShot = false, cleanNoise = false, preservePitch, clipOffsetBeats, replaces = id, decodedClip }) {
+  async register(id, { preset, tempo = 96, originalTempo = 96, pattern, blob, bars = 0, trimStart, trimEnd, oneShot = false, cleanNoise = false, preservePitch, clipOffsetBeats, freeOffsetBeats, leadInSeconds, replaces = id, decodedClip }) {
     const context = this.ensureContext();
     const bpm = Math.max(50, Math.min(200, Number(tempo) || 100));
     let buffer, clip;
-    const voiceOptions = { originalTempo, cleanNoise, preservePitch, clipOffsetBeats };
-    if (preset && Object.prototype.hasOwnProperty.call(BitboxAudio.presets, preset)) {
+    const melody = preset === 'melody' ? BitboxAudio.melodyPattern(pattern) : null;
+    const voiceOptions = { originalTempo, oneShot, bars, cleanNoise, preservePitch, clipOffsetBeats, freeOffsetBeats, leadInSeconds };
+    if (melody) {
+      buffer = this.renderMelody(bpm, melody);
+    } else if (preset && Object.prototype.hasOwnProperty.call(BitboxAudio.presets, preset)) {
       buffer = this.renderPreset(preset, bpm, pattern);
     } else {
       const original = decodedClip ?? await this.decodeClip(blob);
@@ -1502,7 +1897,7 @@ class BitboxAudio {
     gain.connect(this.master);
     const aligned = !oneShot && Boolean(preset || bars);
     const rate = BitboxAudio.clipPlaybackRate(bpm, originalTempo, { preset, bars, oneShot, preservePitch });
-    const pitchTiming = !preset && preservePitch ? { blob, bars: oneShot ? 0 : bars, trimStart, trimEnd, ...voiceOptions } : null;
+    const pitchTiming = melody ? { melody } : !preset && preservePitch ? { blob, trimStart, trimEnd, ...voiceOptions, bars: oneShot ? 0 : bars } : null;
     this.pads.set(id, { buffer, wave: this.waveform(buffer), clip, pitchTiming, gain, aligned, oneShot: Boolean(oneShot), bpm, rate, baseRate: rate, liveBpm: bpm, offset: 0, started: false, muted: false, volume: 1, voice: null });
     return buffer.duration;
   }
@@ -1519,7 +1914,38 @@ class BitboxAudio {
     }
   }
 
+  renderMelody(bpm, { referenceTempo, duration, notes }) {
+    const rate = this.context.sampleRate;
+    const scale = referenceTempo / Math.max(50, Math.min(200, Number(bpm) || referenceTempo));
+    const buffer = this.context.createBuffer(1, Math.max(1, Math.round(duration * scale * rate)), rate);
+    const data = buffer.getChannelData(0);
+    const bodyDecay = Math.exp(-3.2 / rate);
+    const overtoneDecay = Math.exp(-7 / rate);
+    for (const { note, start, end } of notes) {
+      const first = Math.round(start * scale * rate);
+      const last = Math.min(data.length, Math.round(end * scale * rate));
+      const length = last - first;
+      const attack = Math.max(1, Math.min(length / 3, rate * .009));
+      const release = Math.max(1, Math.min(length / 3, rate * .026));
+      const angular = 2 * Math.PI * 440 * 2 ** ((note - 69) / 12) / rate;
+      let body = .12;
+      let overtones = 1;
+      for (let frame = 0; frame < length; frame++) {
+        const phase = frame * angular;
+        const edge = Math.min(1, frame / attack, (length - frame - 1) / release);
+        const sine = Math.sin(phase);
+        const second = 2 * sine * Math.cos(phase);
+        const third = sine * (3 - 4 * sine * sine);
+        data[first + frame] = .62 * edge * (sine * (.72 + body) + (.18 * second + .065 * third) * overtones);
+        body *= bodyDecay;
+        overtones *= overtoneDecay;
+      }
+    }
+    return buffer;
+  }
+
   renderPreset(preset, bpm, storedPattern) {
+    if (preset === 'melody') return this.renderMelody(bpm, BitboxAudio.melodyPattern(storedPattern));
     const rate = this.context.sampleRate;
     const beat = 60 / bpm;
     const buffer = this.context.createBuffer(1, Math.round(4 * beat * rate), rate);
@@ -1809,7 +2235,11 @@ class BitboxAudio {
         if (pad.pitchRequest !== job) return;
         try {
           if (bpm === pad.bpm && pad.pitchBase) job.ready = pad.pitchBase.buffer;
-          else {
+          else if (pad.pitchTiming.melody) {
+            const melody = pad.pitchTiming.melody;
+            this.pitchMemory(Math.ceil(melody.duration * melody.referenceTempo / bpm * this.context.sampleRate) * 4);
+            job.ready = this.renderMelody(bpm, melody);
+          } else {
             const timing = { ...pad.pitchTiming, preservePitch: true };
             const raw = await this.decodeClip(timing.blob);
             if (pad.pitchRequest !== job) return;
@@ -1875,7 +2305,7 @@ class BitboxAudio {
     if (!pad.pitchBase) pad.pitchBase = { buffer: pad.buffer, wave: pad.wave };
     pad.buffer = job.ready;
     pad.wave = pad.buffer === pad.pitchBase.buffer ? pad.pitchBase.wave : this.waveform(pad.buffer);
-    const offset = pad.pitchTiming.bars ? phase * oldTempo / job.bpm : phase;
+    const offset = pad.pitchTiming.bars || pad.pitchTiming.melody ? phase * oldTempo / job.bpm : phase;
     const wrapped = offset % pad.buffer.duration;
     pad.offset = pad.oneShot || (pad.buffer.duration - wrapped) < .001 ? 0 : wrapped;
     pad.liveBpm = job.bpm;
@@ -3507,7 +3937,7 @@ class BitboxTimeline {
     };
   }
 
-  const folderAudioFields = ['preset', 'pattern', 'blob', 'soundEditId', 'tempo', 'originalTempo', 'bars', 'trimStart', 'trimEnd', 'oneShot', 'cleanNoise', 'preservePitch', 'clipOffsetBeats'];
+  const folderAudioFields = ['preset', 'pattern', 'blob', 'soundEditId', 'tempo', 'originalTempo', 'bars', 'trimStart', 'trimEnd', 'oneShot', 'cleanNoise', 'preservePitch', 'clipOffsetBeats', 'freeOffsetBeats', 'leadInSeconds'];
   const boundFolderTempo = bpm => Math.min(180, Math.max(60, Math.round(bpm)));
 
   async function commitFolderPads(group, changesForPad, label, { prepareProject, onError } = {}) {
@@ -3758,7 +4188,7 @@ class BitboxTimeline {
         row.restored = reverseEdit(row, row.current);
         if (row.store !== 'pads' || !row.restored) continue;
         const pad = row.restored;
-        const audioFields = ['preset','blob','soundEditId','pattern','tempo','originalTempo','bars','trimStart','trimEnd','oneShot','cleanNoise','preservePitch','clipOffsetBeats'];
+        const audioFields = ['preset','blob','soundEditId','pattern','tempo','originalTempo','bars','trimStart','trimEnd','oneShot','cleanNoise','preservePitch','clipOffsetBeats', 'freeOffsetBeats', 'leadInSeconds'];
         if (row.current && audioFields.every(k => sameValue(row.current[k], pad[k]))) continue;
         const temp = id();
         await engine.register(temp, { ...pad, replaces: pad.id, tempo: padTempo(pad), pattern: patternFor(pad.preset, pad.pattern) });
@@ -4231,7 +4661,9 @@ class BitboxTimeline {
     let failure = '';
     let assigned = false;
     try {
-      await engine.register(stagedId, { ...pad, decodedClip, pattern: patternFor(pad.preset, pad.pattern), replaces: previous?.id || stagedId });
+      const playablePattern = patternFor(pad.preset, pad.pattern);
+      if (pad.preset === 'melody') pad.pattern = playablePattern;
+      await engine.register(stagedId, { ...pad, decodedClip, pattern: playablePattern, replaces: previous?.id || stagedId });
       let saved = await save('pads', store => previous && !previous.unsaved ? store.put(pad) : store.add(pad));
       if (!saved && source.blob && !previous) {
         pad.unsaved = true;
@@ -4544,7 +4976,8 @@ class BitboxTimeline {
       $('pad-loop').add(option);
     }
     releaseClipPlacement(null, true);
-    clipPlacementBeats = Number.isFinite(pad.clipOffsetBeats) ? Math.max(0, pad.clipOffsetBeats) : 0;
+    clipPlacementBeats = Number.isFinite(pad.clipOffsetBeats) ? pad.clipOffsetBeats : 0;
+    freePlacementBeats = Number.isFinite(pad.freeOffsetBeats) ? pad.freeOffsetBeats : 0;
     $('pad-loop').value = pad.bars ? String(pad.bars) : pad.preservePitch ? 'preserve' : '0';
     $('pad-shot-pitch').value = pad.preservePitch ? 'preserve' : '0';
     delete $('pad-shot-pitch').dataset.changed;
@@ -4563,25 +4996,76 @@ class BitboxTimeline {
     updateProjectControls();
   }
 
+  let editorWave = null;
+  let trimDrag = null;
+
+  // Keep the original PCM and its peak index only while this editor is open.
+  async function indexEditorWave(state, audio) {
+    const channels = Array.from({ length: audio.numberOfChannels }, (_, i) => audio.getChannelData(i));
+    const blockSize = 128;
+    const blocks = new Float32Array(Math.ceil(audio.length / blockSize));
+    function scan(first, last) {
+      let peak = 0;
+      for (const channel of channels) {
+        for (let i = first; i < last; i++) peak = Math.max(peak, Math.abs(channel[i]));
+      }
+      return peak;
+    }
+    let slice = performance.now(), maximum = 0;
+    for (let i = 0; i < blocks.length; i++) {
+      blocks[i] = scan(i * blockSize, Math.min(audio.length, (i + 1) * blockSize));
+      maximum = Math.max(maximum, blocks[i]);
+      if (i % 512 === 511 && performance.now() - slice > 8) {
+        await new Promise(resolve => setTimeout(resolve, 0));
+        if (editorWave !== state) return;
+        slice = performance.now();
+      }
+    }
+    function peaks(first, last, bands) {
+      first = Math.max(0, Math.min(audio.length - 1, first));
+      last = Math.min(audio.length, Math.max(first + 1, last));
+      const count = Math.min(last - first, bands);
+      return Float32Array.from({ length: count }, (_, n) => {
+        const from = first + Math.floor(n * (last - first) / count);
+        const to = first + Math.floor((n + 1) * (last - first) / count);
+        const left = Math.ceil(from / blockSize), right = Math.floor(to / blockSize);
+        if (left >= right) return scan(from, to);
+        let peak = Math.max(scan(from, left * blockSize), scan(right * blockSize, to));
+        for (let i = left; i < right; i++) peak = Math.max(peak, blocks[i]);
+        return peak;
+      });
+    }
+    if (editorWave !== state) return;
+    Object.assign(state, { peaks, rate: audio.sampleRate, overview: peaks(0, audio.length, 300), maximum });
+    drawTrim();
+  }
+
   function openTrim(pad) {
     stopTrimPreview();
+    finishTrimSelection(null, true);
+    editorWave = null;
     const clip = engine.pads.get(pad.id)?.clip;
     $('pad-trim').hidden = !clip;
     $('pad-trim').disabled = !clip;
     if (!clip) { paintClipPlacement(); return; }
+    $('clip-lead').value = pad.leadInSeconds ?? 0;
+    const wave = editorWave = { id: pad.id, raw: engine.decodeClip(pad.blob) };
+    wave.raw.then(raw => {
+      if (editorWave === wave) return indexEditorWave(wave, raw);
+    }).catch(() => { if (editorWave === wave) $('pad-error').textContent = 'No s’ha pogut llegir l’ona original.'; });
     const max = Math.ceil(clip.duration * 1000) / 1000;
     for (const edge of ['start', 'end']) {
       const value = edge === 'start' ? (pad.trimStart ?? 0) : Math.min(pad.trimEnd ?? max, max);
-      for (const input of [$('pad-trim-' + edge), $('trim-' + edge + '-range')]) {
-        input.max = max;
-        input.value = value.toFixed(3);
-        input.defaultValue = input.value;
-      }
+      const input = $('pad-trim-' + edge);
+      input.max = max;
+      input.value = value.toFixed(3);
+      input.defaultValue = input.value;
     }
     drawTrim();
   }
 
   let clipPlacementBeats = 0;
+  let freePlacementBeats = 0;
   let clipPlacementDrag = null;
   const clipSeconds = new Intl.NumberFormat('ca', { maximumFractionDigits: 3 });
 
@@ -4596,6 +5080,8 @@ class BitboxTimeline {
       oneShot, bars, gridBars,
       preservePitch: !pad?.preset && (storedShotDefault ? undefined : mode === 'preserve' || gridBars > 0),
       clipOffsetBeats: clipPlacementBeats,
+      freeOffsetBeats: freePlacementBeats,
+      leadInSeconds: Math.min(BitboxAudio.maxPadSeconds, Math.max(0, $('clip-lead').valueAsNumber || 0)),
       originalTempo: $('pad-original').valueAsNumber
     };
   }
@@ -4607,10 +5093,8 @@ class BitboxTimeline {
     $('pad-loop-field').hidden = !recorded || shot;
     $('pad-shot-pitch-field').hidden = !recorded || !shot;
     $('pad-original-field').hidden = !recorded || timing.gridBars > 0;
-    $('pad-tempo-help').textContent = timing.gridBars ? '' : shot
-      ? (timing.preservePitch ? 'El tempo ajusta el silenci del cop.' : 'La velocitat també canvia el to.')
-      : 'Tria un nombre de compassos per moure el fragment.';
-    $('pad-tempo-help').hidden = !recorded || Boolean(timing.gridBars);
+    $('pad-tempo-help').textContent = timing.preservePitch ? 'El tempo ajusta el silenci i conserva el to.' : 'La velocitat també canvia el to.';
+    $('pad-tempo-help').hidden = !recorded;
   }
 
   function currentClipPlacement() {
@@ -4623,20 +5107,24 @@ class BitboxTimeline {
     if (!(length > 0)) return null;
     const options = padDraftTiming(pad);
     const timing = BitboxAudio.clipTiming(bpm, options.gridBars, length, options);
-    return { ...timing, original, trimStart, length, bars: options.gridBars, bpm, options };
+    const rate = BitboxAudio.clipPlaybackRate(bpm, options.originalTempo, options);
+    return { original, trimStart, length, bars: timing.cycleBars, bpm, lead: options.leadInSeconds, audibleStart: timing.audibleStart / rate,
+      offsetBeats: timing.offsetBeats, sourceSkip: timing.skip, sourceAudible: timing.audibleDuration,
+      duration: timing.duration / rate, offset: timing.offset / rate, audibleDuration: timing.audibleDuration / rate,
+      minOffset: timing.minOffset / rate, maxOffset: timing.maxOffset / rate };
   }
 
   function paintClipPositionWave(placement) {
     const canvas = $('clip-position-wave');
     const context = canvas.getContext('2d');
     const { width, height } = canvas;
-    const { original, trimStart, audibleDuration } = placement;
+    const { trimStart, sourceSkip, sourceAudible } = placement;
     context.clearRect(0, 0, width, height);
-    const peaks = original.peaks;
-    const first = Math.max(0, Math.min(peaks.length - 1, Math.floor(trimStart / original.duration * peaks.length)));
-    const end = Math.min(peaks.length, Math.max(first + 1, Math.ceil((trimStart + audibleDuration) / original.duration * peaks.length)));
-    const values = peaks.subarray(first, end);
-    const max = Math.max(.03, ...values);
+    const wave = editorWave;
+    if (!wave?.peaks) return;
+    const first = Math.round(trimStart * wave.rate) + Math.round(sourceSkip * wave.rate);
+    const values = wave.peaks(first, first + Math.round(sourceAudible * wave.rate), 200);
+    const max = Math.max(.003, wave.maximum);
     const step = width / values.length;
     context.fillStyle = '#ddff73';
     values.forEach((value, index) => {
@@ -4647,32 +5135,32 @@ class BitboxTimeline {
 
   function paintClipPlacement(updateInput = true) {
     const placement = currentClipPlacement();
-    const active = Boolean(placement?.bars);
+    const active = Boolean(placement);
     const field = $('clip-position-field');
     const input = $('clip-position-seconds');
     const result = $('clip-position-result');
     field.hidden = !active;
     input.disabled = !active;
-    result.hidden = !placement || (!active && !placement.options.preservePitch);
-    if (!placement || result.hidden) return;
+    result.hidden = !active;
+    if (!placement) return;
     const seconds = value => clipSeconds.format(value);
-    const audibleEnd = placement.offset + placement.audibleDuration;
-    const overflow = placement.length - placement.audibleDuration > .002;
-    const status = (active
-      ? `El fragment sona de ${seconds(placement.offset)} a ${seconds(audibleEnd)} s. El bucle dura ${seconds(placement.duration)} s.`
-      : `El fragment ajustat dura ${seconds(placement.duration)} s i manté el to.`) +
-      (overflow ? ' El final del fragment queda fora.' : '');
+    const audibleStart = placement.audibleStart;
+    const audibleEnd = audibleStart + placement.audibleDuration;
+    const overflow = placement.length - placement.sourceSkip - placement.sourceAudible > .002;
+    const status = `Sona de ${seconds(audibleStart)} a ${seconds(audibleEnd)} s · Durada: ${seconds(placement.duration)} s.` +
+      (placement.sourceSkip > .002 ? ' L’inici queda fora.' : '') + (overflow ? ' El final del fragment queda fora.' : '');
     if (result.textContent !== status) result.textContent = status;
-    if (!active) return;
 
     const track = $('clip-position-track');
-    track.style.setProperty('--position-bars', placement.bars);
-    track.style.setProperty('--position-beats', placement.bars * 4);
-    track.style.setProperty('--position-start', `${placement.offset / placement.duration * 100}%`);
+    track.style.setProperty('--position-bars', placement.bars || 1);
+    track.style.setProperty('--position-beats', placement.bars ? placement.bars * 4 : 4);
+    track.style.setProperty('--position-start', `${audibleStart / placement.duration * 100}%`);
     track.style.setProperty('--position-width', `${placement.audibleDuration / placement.duration * 100}%`);
     const ruler = $('clip-position-ruler');
-    if (ruler.dataset.bars !== String(placement.bars)) {
-      ruler.dataset.bars = placement.bars;
+    const rulerKey = placement.bars ? 'bars-' + placement.bars : 'seconds-' + seconds(placement.duration);
+    if (ruler.dataset.scale !== rulerKey) {
+      ruler.dataset.scale = rulerKey;
+      ruler.dataset.unit = placement.bars ? 'bars' : 'seconds';
       const every = Math.max(1, Math.ceil(placement.bars / 7));
       const labels = [];
       for (let bar = 0; bar < placement.bars; bar += every) {
@@ -4681,22 +5169,31 @@ class BitboxTimeline {
         label.style.flexGrow = Math.min(every, placement.bars - bar);
         labels.push(label);
       }
+      if (!placement.bars) labels.push(labelCell('clip-time', '0 s'), labelCell('clip-time', seconds(placement.duration) + ' s'));
       ruler.replaceChildren(...labels);
     }
     const lastMillisecond = Math.max(0, Math.floor(placement.maxOffset * 1000 + 1e-6) / 1000);
+    const firstMillisecond = Math.ceil(placement.minOffset * 1000 - 1e-6) / 1000;
+    input.min = firstMillisecond.toFixed(3);
     input.max = lastMillisecond.toFixed(3);
-    if (updateInput) input.value = Math.min(placement.offset, lastMillisecond).toFixed(3);
-    $('clip-position-earlier').disabled = placement.offset < .0005;
+    if (updateInput) input.value = Math.max(firstMillisecond, Math.min(placement.offset, lastMillisecond)).toFixed(3);
+    track.setAttribute('aria-valuemin', input.min);
+    track.setAttribute('aria-valuemax', input.max);
+    track.setAttribute('aria-valuenow', placement.offset.toFixed(3));
+    track.setAttribute('aria-valuetext', seconds(placement.offset) + ' segons');
+    $('clip-position-earlier').disabled = placement.offset <= firstMillisecond + .0005;
     $('clip-position-later').disabled = placement.offset >= lastMillisecond - .0005;
     paintClipPositionWave(placement);
   }
 
   function setClipStart(seconds, updateInput = true) {
     const placement = currentClipPlacement();
-    if (!placement?.bars || !Number.isFinite(seconds)) return;
+    if (!placement || !Number.isFinite(seconds)) return;
     const maximum = Math.floor(placement.maxOffset * 1000 + 1e-6) / 1000;
-    const actual = Math.min(maximum, Math.max(0, Math.round(seconds * 1000) / 1000));
-    clipPlacementBeats = actual * placement.bpm / 60;
+    const minimum = Math.ceil(placement.minOffset * 1000 - 1e-6) / 1000;
+    const actual = Math.min(maximum, Math.max(minimum, Math.round(seconds * 1000) / 1000));
+    if (placement.bars) clipPlacementBeats = actual * placement.bpm / 60;
+    else freePlacementBeats = actual * placement.bpm / 60;
     paintClipPlacement(updateInput);
   }
 
@@ -4705,14 +5202,15 @@ class BitboxTimeline {
     if (writing || clipPlacementDrag || !event.isPrimary || event.button !== 0) return;
     const placement = currentClipPlacement();
     const bounds = track.getBoundingClientRect();
-    if (!placement?.bars || !bounds.width) return;
+    if (!placement || !bounds.width) return;
     const secondsPerPixel = placement.duration / bounds.width;
     const hit = (event.clientX - bounds.left) * secondsPerPixel;
     const margin = 14 * secondsPerPixel;
-    const overBlock = hit >= placement.offset - margin && hit <= placement.offset + placement.audibleDuration + margin;
+    const start = placement.audibleStart;
+    const overBlock = hit >= start - margin && hit <= start + placement.audibleDuration + margin;
     clipPlacementDrag = {
-      pointer: event.pointerId, x: event.clientX, original: clipPlacementBeats,
-      at: overBlock ? placement.offset : hit, secondsPerPixel, overBlock, moved: false
+      pointer: event.pointerId, x: event.clientX, original: clipPlacementBeats, originalFree: freePlacementBeats,
+      at: overBlock ? placement.offset : hit - placement.lead, secondsPerPixel, overBlock, moved: false
     };
     track.setPointerCapture(event.pointerId);
     $('clip-position-result').setAttribute('aria-live', 'off');
@@ -4740,6 +5238,7 @@ class BitboxTimeline {
     $('clip-position-result').setAttribute('aria-live', 'polite');
     if (cancelled) {
       clipPlacementBeats = drag.original;
+      freePlacementBeats = drag.originalFree;
       paintClipPlacement();
     } else if (!drag.moved && !drag.overBlock) {
       stopTrimPreview();
@@ -4753,7 +5252,7 @@ class BitboxTimeline {
     showClipMode(pads().find(item => item.id === editingPad));
     paintClipPlacement();
   });
-  for (const id of ['pad-tempo', 'pad-original']) $(id).addEventListener('input', () => {
+  for (const id of ['pad-tempo', 'pad-original', 'clip-lead']) $(id).addEventListener('input', () => {
     stopTrimPreview();
     paintClipPlacement();
   });
@@ -4774,6 +5273,15 @@ class BitboxTimeline {
     setClipStart(current.offset + delta);
   });
   $('clip-position-track').addEventListener('pointerdown', clipPlacementDown);
+  $('clip-position-track').addEventListener('keydown', event => {
+    const placement = currentClipPlacement();
+    if (!placement || writing) return;
+    const positions = { ArrowLeft: placement.offset - .05, ArrowRight: placement.offset + .05, Home: placement.minOffset, End: placement.maxOffset };
+    if (!Object.hasOwn(positions, event.key)) return;
+    event.preventDefault();
+    stopTrimPreview();
+    setClipStart(positions[event.key]);
+  });
   $('clip-position-track').addEventListener('pointermove', clipPlacementMove);
   $('clip-position-track').addEventListener('pointerup', event => releaseClipPlacement(event, false));
   for (const type of ['pointercancel', 'lostpointercapture']) {
@@ -4804,15 +5312,89 @@ class BitboxTimeline {
     ctx.fillStyle = '#384031';
     ctx.fillRect(x, 0, end - x, height);
     paintClipPlacement();
-    const peak = Math.max(.03, ...clip.peaks);
-    clip.peaks.forEach((value, i) => {
-      const left = i * width / clip.peaks.length;
+    const peaks = editorWave?.overview ?? clip.peaks;
+    const peak = Math.max(.003, ...peaks);
+    peaks.forEach((value, i) => {
+      const left = i * width / peaks.length;
       const size = Math.max(1, value / peak * (height - 6));
       ctx.fillStyle = left >= x && left < end ? '#ddff73' : '#797a8d';
-      ctx.fillRect(left, (height - size) / 2, width / clip.peaks.length - 1, size);
+      ctx.fillRect(left, (height - size) / 2, Math.max(1, width / peaks.length - 1), size);
     });
+    ctx.fillStyle = '#ddff73';
+    for (const edge of [x, end]) ctx.fillRect(Math.max(0, Math.min(width - 3, edge - 1.5)), 0, 3, height);
     for (const id of ['pad-trim-preview', 'preview-natural', 'preview-clean']) $(id).disabled = !validTrim();
   }
+
+  function trimTimeAt(event, drag) {
+    const rect = $('trim-wave').getBoundingClientRect();
+    return Math.max(0, Math.min(drag.endOfFile, Math.round((event.clientX - rect.left) / rect.width * drag.duration * 1000) / 1000));
+  }
+
+  function updateTrimSelection(event) {
+    const drag = trimDrag;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    if (!drag.moved && Math.abs(event.clientX - drag.x) < 3) return;
+    if (!drag.moved) stopTrimPreview();
+    drag.moved = true;
+    const time = trimTimeAt(event, drag);
+    let start = drag.start, end = drag.end;
+    if (drag.edge === 'start') start = Math.max(0, Math.min(end - .001, time));
+    else if (drag.edge === 'end') end = Math.min(drag.endOfFile, Math.max(start + .001, time));
+    else {
+      start = Math.min(drag.anchor, time);
+      end = Math.max(drag.anchor, time);
+      if (end === start) { start = Math.min(start, drag.endOfFile - .001); end = start + .001; }
+    }
+    $('pad-trim-start').value = start.toFixed(3);
+    $('pad-trim-end').value = end.toFixed(3);
+    drawTrim();
+  }
+
+  function finishTrimSelection(event, cancelled) {
+    const drag = trimDrag;
+    if (!drag || (event && event.pointerId !== drag.pointerId)) return;
+    if (!cancelled && event) updateTrimSelection(event);
+    trimDrag = null;
+    const canvas = $('trim-wave');
+    if (canvas.hasPointerCapture(drag.pointerId)) canvas.releasePointerCapture(drag.pointerId);
+    delete canvas.dataset.edge;
+    $('clip-position-result').setAttribute('aria-live', 'polite');
+    if (cancelled && drag.moved) {
+      $('pad-trim-start').value = drag.start.toFixed(3);
+      $('pad-trim-end').value = drag.end.toFixed(3);
+      drawTrim();
+    }
+  }
+
+  $('trim-wave').addEventListener('pointerdown', event => {
+    const clip = engine.pads.get(editingPad)?.clip;
+    if (!clip || writing || trimDrag || !event.isPrimary || event.button !== 0) return;
+    const canvas = event.currentTarget, rect = canvas.getBoundingClientRect();
+    if (!rect.width) return;
+    const endOfFile = Number($('pad-trim-end').max);
+    const start = validTrim() ? trimValues().trimStart : 0;
+    const end = validTrim() ? trimValues().trimEnd : endOfFile;
+    const drag = { start, end, duration: clip.duration, endOfFile, pointerId: event.pointerId, x: event.clientX, moved: false };
+    drag.anchor = trimTimeAt(event, drag);
+    const nearStart = Math.abs(drag.anchor - start), nearEnd = Math.abs(drag.anchor - end);
+    const margin = (event.pointerType === 'touch' ? 14 : 7) * clip.duration / rect.width;
+    if (Math.min(nearStart, nearEnd) <= margin) {
+      drag.edge = nearStart < nearEnd ? 'start' : 'end';
+      canvas.dataset.edge = drag.edge;
+    }
+    trimDrag = drag;
+    canvas.setPointerCapture(event.pointerId);
+    $('clip-position-result').setAttribute('aria-live', 'off');
+  });
+  $('trim-wave').addEventListener('pointermove', updateTrimSelection);
+  $('trim-wave').addEventListener('pointerup', event => finishTrimSelection(event, false));
+  for (const type of ['pointercancel', 'lostpointercapture']) $('trim-wave').addEventListener(type, event => finishTrimSelection(event, true));
+  $('trim-all').addEventListener('click', () => {
+    stopTrimPreview();
+    $('pad-trim-start').value = '0.000';
+    $('pad-trim-end').value = $('pad-trim-end').max;
+    drawTrim();
+  });
 
   const maxCubeCount = 32;
   const minimumSlice = .025;
@@ -5098,7 +5680,7 @@ class BitboxTimeline {
     renderSlice(state);
     dialog.showModal();
     try {
-      const audio = await engine.decodeClip(pad.blob);
+      const audio = await (editorWave?.id === pad.id ? editorWave.raw : engine.decodeClip(pad.blob));
       if (sliceEdit !== state || !dialog.open) return;
       const { trimStart, trimEnd } = trimValues();
       state.start = Math.max(0, trimStart);
@@ -5181,7 +5763,7 @@ class BitboxTimeline {
     for (const id of ['pad-trim-preview', 'preview-natural', 'preview-clean']) $(id).setAttribute('aria-pressed', 'false');
   }
 
-  function scheduleTrimVoice(audition, buffer, rate, volume, when, oneShot = false) {
+  function scheduleTrimVoice(audition, buffer, rate, volume, when, oneShot = false, finishWithVoice = false) {
     const ctx = engine.context;
     const source = ctx.createBufferSource();
     source.buffer = buffer;
@@ -5193,9 +5775,9 @@ class BitboxTimeline {
     source.connect(gain).connect(engine.master);
     source.onended = () => {
       source.disconnect(); gain.disconnect();
-      if (oneShot && trimAudition === audition) {
+      if (trimAudition === audition) {
         audition.voices = audition.voices.filter(voice => voice.source !== source);
-        stopTrimPreview();
+        if (finishWithVoice) stopTrimPreview();
       }
     };
     source.start(when, 0);
@@ -5207,7 +5789,7 @@ class BitboxTimeline {
     if (trimAudition) stopTrimPreview();
     if (wasPlaying) return;
     const pad = pads().find(item => item.id === editingPad);
-    if (!pad || !validTrim() || !$('pad-tempo').reportValidity() || !$('pad-original').reportValidity()) return;
+    if (!pad || !validTrim() || !$('pad-tempo').reportValidity() || !$('pad-original').reportValidity() || !$('clip-lead').reportValidity()) return;
     const audition = { mode, voices: [], suppressed: new Set() };
     trimAudition = audition;
     if (mode === 'mix') $('pad-trim-preview').textContent = 'Atura la prova';
@@ -5222,7 +5804,7 @@ class BitboxTimeline {
         audition.suppressed.add(original);
         engine.setGain(original.gain.gain, 0);
       }
-      const raw = await engine.decodeClip(pad.blob);
+      const raw = await (editorWave?.id === pad.id ? editorWave.raw : engine.decodeClip(pad.blob));
       if (trimAudition !== audition) return;
       const timing = padDraftTiming(pad);
       const bpm = Number($('pad-tempo').value);
@@ -5237,12 +5819,12 @@ class BitboxTimeline {
           engine.setGain(ready.gain.gain, 0);
         }
         scheduleTrimVoice(audition, buffer, rate,
-          Math.max(.15, Number($('pad-volume').value) / 100), engine.context.currentTime + .035, true);
+          Math.max(.15, Number($('pad-volume').value) / 100), engine.context.currentTime + .035, true, true);
         $('trim-listen-status').textContent = cleanNoise ? 'Sona el fragment amb el filtre.' : 'Sona el fragment original.';
         return;
       }
-      const backing = pads().filter(other => other.id !== pad.id && !other.oneShot && !other.muted && other.volume !== 0 && engine.pads.has(other.id));
-      const running = backing.filter(other => engine.isPlaying(other.id));
+      const backing = pads().filter(other => other.id !== pad.id && !other.muted && other.volume !== 0 && engine.pads.has(other.id));
+      const running = backing.filter(other => !other.oneShot && engine.isPlaying(other.id));
       const reference = running.find(other => other.preset === 'base') || running.find(other => other.preset || other.bars) || running[0] || (original?.voice && !pad.oneShot ? pad : null);
       let when = engine.context.currentTime + .035;
       if (reference) {
@@ -5257,10 +5839,12 @@ class BitboxTimeline {
           live.gain.gain.setTargetAtTime(0, when - .012, .002);
           live.gain.gain.setValueAtTime(0, when);
         }
-        scheduleTrimVoice(audition, live.buffer, live.rate, live.volume, when);
+        scheduleTrimVoice(audition, live.buffer, live.rate, live.volume, when, live.oneShot);
       }
-      scheduleTrimVoice(audition, buffer, rate, Number($('pad-volume').value) / 100, when, timing.oneShot);
-      const playingMessage = backing.length ? 'El fragment sona amb l’acompanyament.' : 'Sona el fragment seleccionat.';
+      scheduleTrimVoice(audition, buffer, rate, Number($('pad-volume').value) / 100, when, timing.oneShot, timing.oneShot);
+      const names = backing.slice(0, 3).map(other => other.name).join(', ');
+      const more = backing.length > 3 ? ` i ${backing.length - 3} més` : '';
+      const playingMessage = backing.length ? `El fragment sona amb l’acompanyament: ${names}${more}.` : 'Sona el fragment seleccionat tot sol.';
       $('trim-listen-status').textContent = reference ? `Espera el pròxim compàs de «${reference.name}»…` : playingMessage;
       if (reference) audition.messageTimer = setTimeout(() => {
         if (trimAudition === audition) $('trim-listen-status').textContent = playingMessage;
@@ -5273,6 +5857,7 @@ class BitboxTimeline {
   }
 
   function patternFor(preset, pattern) {
+    if (preset === 'melody') return BitboxAudio.melodyPattern(pattern);
     if (!preset || pattern) return pattern;
     const initial = BitboxAudio.pattern(preset);
     if (initial.bass) initial.bass[0] = { note: 36, velocity: 2 };
@@ -5281,6 +5866,276 @@ class BitboxTimeline {
 
   function pitchLabel(note) {
     return `${pitchNames[note % 12]} ${Math.floor(note / 12) - 1}`;
+  }
+
+  let melody = null;
+  const melodySeconds = new Intl.NumberFormat('ca', { maximumFractionDigits: 2 });
+  const currentMelody = state => melody === state && $('melody-dialog').open;
+
+  function paintMelody(state, message) {
+    const idle = state.phase === 'idle';
+    const recording = state.phase === 'record';
+    const ready = Boolean(state.pattern);
+    $('melody-record').disabled = !idle || !canRecord();
+    $('melody-stop').hidden = !recording;
+    $('melody-time').hidden = !recording;
+    $('melody-import').disabled = !idle;
+    $('melody-result').hidden = !ready;
+    $('melody-preview').disabled = $('melody-save').disabled = !idle || !ready;
+    $('melody-pitch').disabled = !idle || !ready;
+    $('melody-remove').disabled = !idle || (state.pattern?.notes.length ?? 0) < 2;
+    $('melody-notes').inert = !idle;
+    $('melody-dialog').querySelector('[data-close]').disabled = state.phase === 'saving';
+    if (message !== undefined) $('melody-status').textContent = message;
+  }
+
+  function selectMelodyNote(state, index) {
+    const entry = state.pattern.notes[index];
+    state.selected = index;
+    const buttons = $('melody-notes').children;
+    for (let i = 0; i < buttons.length; i++) buttons[i].setAttribute('aria-pressed', String(i === index));
+    $('melody-pitch-label').textContent = `Nota ${index + 1}`;
+    $('melody-pitch').value = entry.note;
+    const scale = state.pattern.referenceTempo / state.tempo;
+    $('melody-timing').textContent = `${melodySeconds.format(entry.start * scale)} – ${melodySeconds.format(entry.end * scale)} s`;
+  }
+
+  function drawMelody(state) {
+    const { notes } = state.pattern;
+    const pitches = notes.map(entry => entry.note).sort((a, b) => a - b);
+    const treble = pitches[Math.floor(pitches.length / 2)] >= 60;
+    // Diatonic steps from C0. The treble staff starts at E4 and bass at G2.
+    const steps = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6];
+    const row = pitch => (Math.floor(pitch / 12) - 1) * 7 + steps[pitch % 12] - (treble ? 30 : 18);
+    const rows = notes.map(entry => row(entry.note));
+    const top = Math.max(8, ...rows) * 5 + 12;
+    const height = top - Math.min(0, ...rows) * 5 + 32;
+    const staff = $('melody-notes');
+    staff.style.setProperty('--staff-top', `${top - 40}px`);
+    const fragment = document.createDocumentFragment();
+    for (const [index, entry] of notes.entries()) {
+      const step = rows[index];
+      const y = top - step * 5;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'melody-note';
+      button.dataset.noteIndex = index;
+      button.setAttribute('aria-label', `Nota ${index + 1}, ${pitchLabel(entry.note)}`);
+      // Widen long notes and leave space for rests; short notes keep a finger-sized target.
+      const width = Math.max(48, Math.min(144, Math.round((entry.end - entry.start) * 65)));
+      const gap = entry.start - (notes[index - 1]?.end || 0);
+      button.style.marginInlineStart = `${Math.min(96, Math.max(0, gap) * 65)}px`;
+      button.style.width = `${width}px`;
+      button.style.height = `${height}px`;
+      const x = width / 2;
+      let ledger = '';
+      for (let line = step < 0 ? -2 : 10; step < 0 ? line >= step : line <= step; line += step < 0 ? -2 : 2) {
+        ledger += `M${x - 11} ${top - line * 5}h22`;
+      }
+      const sharp = [1, 3, 6, 8, 10].includes(entry.note % 12)
+        ? `<text x="${x - 17}" y="${y + 4}" fill="currentColor" font-size="13">♯</text>` : '';
+      button.innerHTML = `<svg aria-hidden="true" viewBox="0 0 ${width} ${height}"><path d="${ledger}" stroke="currentColor"/>${sharp}<ellipse cx="${x}" cy="${y}" rx="7" ry="4.4" transform="rotate(-16 ${x} ${y})" fill="currentColor"/></svg>`;
+      button.append(pitchLabel(entry.note));
+      fragment.append(button);
+    }
+    staff.replaceChildren(fragment);
+    $('melody-clef').textContent = `Clau de ${treble ? 'sol' : 'fa'} · ${notes.length} ${notes.length === 1 ? 'nota' : 'notes'}`;
+    selectMelodyNote(state, Math.min(state.selected, notes.length - 1));
+  }
+
+  function openMelody(pad) {
+    if (writing || padRecording || songRecording || $('melody-dialog').open) return;
+    if (melody) { releaseMelodyMic(melody); stopMelodyPreview(melody); }
+    let pattern;
+    try { pattern = pad ? BitboxAudio.melodyPattern(pad.pattern) : null; }
+    catch (error) { say(error.message, true); return; }
+    const state = melody = { pad, pattern, tempo: padTempo(pad || replacement), selected: 0, phase: 'idle' };
+    $('melody-notes').replaceChildren();
+    if (pattern) drawMelody(state);
+    $('melody-save').textContent = pad ? 'Desa els canvis' : 'Afegeix el cub';
+    $('melody-preview').textContent = 'Escolta la melodia';
+    paintMelody(state, pattern ? 'Toca una nota per escoltar-la o corregir-la.' : (canRecord() ? '' : 'Tria un fitxer o obre Bitbox amb HTTPS per gravar amb el micròfon.'));
+    $('melody-dialog').showModal();
+    $('melody-notes').parentElement.scrollLeft = 0;
+    if (pattern) $('melody-preview').focus();
+    updateProjectControls();
+  }
+
+  function releaseMelodyMic(state) {
+    clearInterval(state.timer);
+    if (state.capture) {
+      state.capture.stop().catch(() => {});
+      state.capture = null;
+    }
+    if (state.mic) { engine.releaseMicrophone(state.mic); state.mic = null; }
+  }
+
+  function stopMelodyPreview(state) {
+    state.listening = null;
+    clearTimeout(state.highlightTimer);
+    engine.stopPreview();
+    $('melody-notes').querySelector('.is-sounding')?.classList.remove('is-sounding');
+    $('melody-preview').textContent = 'Escolta la melodia';
+    if (state.previewMuted) {
+      engine.mute(state.pad.id, Boolean(state.pad.muted));
+      state.previewMuted = false;
+    }
+  }
+
+  async function analyseMelody(state, blob, fromFile) {
+    const audio = await engine.decodeClip(blob);
+    if (!currentMelody(state)) return;
+    if (fromFile && audio.duration > 20.05) throw new Error('Tria un fragment de 20 segons com a màxim.');
+    const notes = await BitboxMelody.detect(audio, () => currentMelody(state));
+    if (!currentMelody(state)) return;
+    if (!notes.length) throw new Error(fromFile
+      ? 'No s’han distingit notes. Tria un àudio amb una sola veu, sense acompanyament.'
+      : 'No s’han distingit notes. Prova de taral·lejar més a prop del micròfon, sense acompanyament.');
+    state.pattern = BitboxAudio.melodyPattern({ version: 1, referenceTempo: state.tempo, duration: notes[notes.length - 1].end, notes });
+    state.selected = 0;
+    drawMelody(state);
+    $('melody-notes').parentElement.scrollLeft = 0;
+    state.phase = 'idle';
+    paintMelody(state, 'Escolta el resultat. Toca una nota per corregir-la.');
+    $('melody-preview').focus({ preventScroll: true });
+  }
+
+  async function finishMelody(state) {
+    if (!currentMelody(state) || state.phase !== 'record') return;
+    state.phase = 'analysis';
+    clearInterval(state.timer);
+    paintMelody(state, 'Detectant les notes…');
+    try {
+      const blob = await state.capture.stop();
+      releaseMelodyMic(state);
+      if (currentMelody(state)) await analyseMelody(state, blob, false);
+    } catch (error) {
+      releaseMelodyMic(state);
+      if (currentMelody(state)) { state.phase = 'idle'; paintMelody(state, error.message || 'Torna a gravar la melodia.'); }
+    }
+  }
+
+  async function recordMelody() {
+    const state = melody;
+    if (!state || state.phase !== 'idle' || !canRecord()) return;
+    stopMelodyPreview(state);
+    state.phase = 'permission';
+    paintMelody(state, 'Obrint el micròfon…');
+    try {
+      await engine.unlock();
+      if (!currentMelody(state)) return;
+      const mic = await engine.acquireMicrophone();
+      if (!currentMelody(state)) { engine.releaseMicrophone(mic); return; }
+      state.mic = mic;
+      state.capture = new BitboxCapture(mic.stream, () => {
+        if (!currentMelody(state) || state.phase !== 'record') return;
+        releaseMelodyMic(state);
+        state.phase = 'idle';
+        paintMelody(state, 'S’ha interromput el micròfon. Torna a gravar la melodia.');
+      });
+      state.capture.start();
+      state.phase = 'record';
+      const started = performance.now();
+      $('melody-time').textContent = '0 / 20 s';
+      paintMelody(state, 'Gravant. Prem Atura i detecta quan acabis.');
+      $('melody-stop').focus({ preventScroll: true });
+      state.timer = setInterval(() => {
+        const elapsed = Math.floor((performance.now() - started) / 1000);
+        if (elapsed >= 20) void finishMelody(state);
+        else $('melody-time').textContent = `${elapsed} / 20 s`;
+      }, 200);
+    } catch (error) {
+      releaseMelodyMic(state);
+      if (currentMelody(state)) { state.phase = 'idle'; paintMelody(state, formatFailure(error, 'No s’ha pogut obrir el micròfon. Pots triar un fitxer d’àudio.')); }
+    }
+  }
+
+  async function listenToMelody() {
+    const state = melody;
+    if (!state?.pattern || state.phase !== 'idle') return;
+    if (state.listening) { stopMelodyPreview(state); return; }
+    const token = state.listening = Symbol();
+    $('melody-preview').textContent = 'Atura l’escolta';
+    if (state.pad && engine.isPlaying(state.pad.id) && !state.pad.muted) {
+      state.previewMuted = true;
+      engine.mute(state.pad.id, true);
+    }
+    try {
+      await engine.previewPattern('melody', state.tempo, state.pattern);
+      if (state.listening !== token || !currentMelody(state)) return;
+      if (!engine.preview) { stopMelodyPreview(state); return; }
+      engine.preview.addEventListener('ended', () => { if (state.listening === token) stopMelodyPreview(state); }, { once: true });
+      const origin = engine.context.currentTime;
+      const scale = state.pattern.referenceTempo / state.tempo;
+      const notes = state.pattern.notes;
+      function highlight() {
+        if (state.listening !== token) return;
+        const time = (engine.context.currentTime - origin) / scale;
+        const next = notes.findIndex(entry => entry.end > time);
+        $('melody-notes').querySelector('.is-sounding')?.classList.remove('is-sounding');
+        if (next < 0) return;
+        const entry = notes[next];
+        const playing = entry.start <= time;
+        if (playing) {
+          const button = $('melody-notes').children[next];
+          button.classList.add('is-sounding');
+          const paper = button.parentElement.parentElement;
+          const viewport = paper.getBoundingClientRect();
+          const bounds = button.getBoundingClientRect();
+          if (bounds.left < viewport.left || bounds.right > viewport.right) paper.scrollLeft += bounds.left - viewport.left - 8;
+        }
+        state.highlightTimer = setTimeout(highlight, Math.max(16, ((playing ? entry.end : entry.start) - time) * scale * 1000));
+      }
+      highlight();
+    } catch {
+      if (state.listening === token) { stopMelodyPreview(state); paintMelody(state, 'No s’ha pogut reproduir la melodia.'); }
+    }
+  }
+
+  async function hearSelectedMelodyNote(state) {
+    stopMelodyPreview(state);
+    const entry = state.pattern.notes[state.selected];
+    const duration = Math.max(.2, Math.min(.7, (entry.end - entry.start) * state.pattern.referenceTempo / state.tempo));
+    try {
+      await engine.previewPattern('melody', state.tempo, { version: 1, duration, referenceTempo: state.tempo,
+        notes: [{ note: entry.note, start: 0, end: duration }] });
+    } catch { if (currentMelody(state)) paintMelody(state, 'No s’ha pogut reproduir la nota.'); }
+  }
+
+  async function saveMelody() {
+    const state = melody;
+    if (writing || state?.phase !== 'idle' || !state.pattern) return;
+    stopMelodyPreview(state);
+    const { pad, pattern, tempo } = state;
+    state.phase = 'saving';
+    paintMelody(state, 'Desant la melodia…');
+    const draftId = pad ? id() : null;
+    try {
+      if (pad) {
+        writing = true;
+        await engine.register(draftId, { ...pad, pattern, replaces: pad.id });
+        if (!await updatePad(pad, { pattern }, 'melodia del cub')) throw new Error('No s’ha pogut desar la melodia.');
+        const playing = engine.isPlaying(pad.id);
+        const origin = playing ? engine.playbackOrigin(pad.id) : undefined;
+        engine.replace(pad.id, draftId);
+        engine.setPadVolume(pad.id, pad.volume ?? 1);
+        engine.mute(pad.id, Boolean(pad.muted));
+        if (playing) engine.play(pad.id, origin);
+        renderGrid();
+        syncLive();
+        say('Melodia actualitzada.');
+      } else if (!await addPad({ preset: 'melody', pattern, tempo }, BitboxAudio.presets.melody.name)) {
+        throw new Error($('capture-status').textContent || 'No s’ha pogut afegir el cub.');
+      }
+      $('melody-dialog').close();
+      if (!pad) grid.querySelector(`[data-position="${addSlot}"]`)?.focus();
+    } catch (error) {
+      state.phase = 'idle';
+      paintMelody(state, error.message || 'No s’ha pogut desar la melodia.');
+    } finally {
+      if (draftId) { engine.remove(draftId); writing = false; }
+      updateProjectControls();
+    }
   }
 
   function patternHasNotes() {
@@ -5348,6 +6203,7 @@ class BitboxTimeline {
   }
 
   function openPattern(preset, pad = null) {
+    if (preset === 'melody') { openMelody(pad); return; }
     const initial = pad?.preset === preset ? patternFor(preset, pad.pattern) : BitboxAudio.pattern(preset);
     const instrument = BitboxAudio.presets[preset];
     const pattern = patternDraft(preset, initial);
@@ -5915,9 +6771,10 @@ class BitboxTimeline {
       entrySound: Boolean(pad.entrySound), bars: pad.bars ?? 0, oneShot: Boolean(pad.oneShot), cleanNoise: Boolean(pad.cleanNoise),
       tempo: padTempo(pad), originalTempo: pad.originalTempo ?? padTempo(pad)
     };
-    for (const field of ['preset', 'pattern', 'blob', 'trimStart', 'trimEnd', 'preservePitch', 'clipOffsetBeats']) {
+    for (const field of ['preset', 'pattern', 'blob', 'trimStart', 'trimEnd', 'preservePitch', 'clipOffsetBeats', 'freeOffsetBeats', 'leadInSeconds']) {
       if (pad[field] != null) sound[field] = pad[field];
     }
+    if (sound.preset === 'melody') sound.pattern = BitboxAudio.melodyPattern(sound.pattern);
     return sound;
   }
 
@@ -6552,11 +7409,17 @@ class BitboxTimeline {
   function paintSong(message) {
     const phase = songRecording?.phase;
     const active = phase === 'active';
-    $('song-record').disabled = loading || Boolean(phase && !active) || !globalThis.MediaRecorder;
-    $('song-record').classList.toggle('is-recording', active);
-    $('song-tools').classList.toggle('capture-active', active);
+    const start = $('song-record'), stop = $('song-stop'), tools = $('song-tools');
+    start.disabled = loading || Boolean(phase) || !globalThis.MediaRecorder;
+    start.classList.toggle('is-recording', active);
+    buttonContent(start, phase === 'starting' ? 'Preparant…' : 'Grava la cançó');
+    stop.hidden = !active && phase !== 'stopping';
+    stop.disabled = !active;
+    buttonContent(stop, phase === 'stopping' ? 'Desant…' : 'Atura i desa');
+    tools.dataset.recordState = phase || 'idle';
+    tools.classList.toggle('capture-active', active);
+    $('song-rec-indicator').hidden = !active;
     $('jump-take').hidden = !selectedTake() || Boolean(phase);
-    buttonContent($('song-record'), active ? 'Atura i desa' : phase === 'starting' ? 'Preparant…' : phase === 'stopping' ? 'Desant…' : 'Grava la cançó', active ? 'stop' : 'record');
     $('song-voice').disabled = Boolean(phase) || !canRecord();
     const cleanVoice = $('song-voice-clean');
     cleanVoice.disabled = Boolean(phase) || !$('song-voice').checked || !canCleanVoice();
@@ -6672,15 +7535,15 @@ class BitboxTimeline {
     say(`${pad.name}, ${performanceTempo(pad)} BPM.`);
   });
 
-  async function toggleSongRecording() {
-    if (songRecording?.phase === 'active') { await finishSong(); return; }
-    if (songRecording || loading || writing || !project) return;
+  async function startSongRecording() {
+    if (view !== 'song' || songRecording || loading || writing || !project) return;
     const voice = $('song-voice').checked && canRecord();
     const cleanVoice = voice && $('song-voice-clean').checked && canCleanVoice();
     if (!voice && !pads().length) { paintSong('Afegeix algun cub de so o activa la veu abans de gravar.'); return; }
     $('take-select').value = '';
     showTake();
-    songRecording = { phase: 'starting', voice, cleanVoice };
+    const capture = { phase: 'starting', voice, cleanVoice, start: 0, interruption: null };
+    songRecording = capture;
     $('song-time').textContent = '00:00';
     paintSong(voice ? 'Quan aparegui l’avís, dona permís al micròfon.' : 'Preparant l’enregistrament…');
     try {
@@ -6688,11 +7551,13 @@ class BitboxTimeline {
         armSong(true);
         const sources = pads().map(pad => ({ ...pad, pattern: patternFor(pad.preset, pad.pattern) }));
         engine.arrangement = new BitboxArrangement(engine, sources, voice);
+        capture.start = performance.now();
       } });
-      songRecording = { phase: 'active', start: performance.now(), voice, cleanVoice, timer: setTimeout(finishSong, BitboxAudio.maxSongSeconds * 1000) };
-      resetLive(songRecording.start);
-      paintSong(voice ? 'Gravant els sons i la veu. Toca els cubs per construir la cançó.' : 'Gravant els sons. Toca els cubs per construir la cançó.');
-      $('song-record').focus();
+      capture.phase = 'active';
+      capture.timer = setTimeout(() => void finishSong('limit'), BitboxAudio.maxSongSeconds * 1000);
+      resetLive(capture.start);
+      if (capture.interruption) { await finishSong(capture.interruption); return; }
+      paintSong('Ja pots deixar anar el botó i tocar els cubs. Quan acabis, prem Atura i desa.');
     } catch (error) {
       songRecording = null;
       engine.arrangement = null;
@@ -6700,7 +7565,7 @@ class BitboxTimeline {
     }
   }
 
-  async function finishSong() {
+  async function finishSong(reason) {
     if (songRecording?.phase !== 'active') return;
     cancelScene();
     for (const pad of engine.pads.values()) engine.cancelPitchTempo(pad);
@@ -6731,7 +7596,8 @@ class BitboxTimeline {
       songRecording = null;
       renderTakes(take.id);
       const status = saved && database ? `${take.name} desada. Ja la pots escoltar o exportar.` : 'Presa disponible. Descarrega-la abans de tancar Bitbox.';
-      paintSong(result.voiceError ? `${status} La pista de veu aïllada no s’ha pogut desar.` : status);
+      const ending = reason === 'limit' ? 'Has arribat als deu minuts. ' : reason ? 'La gravació s’ha interromput. ' : '';
+      paintSong(ending + status + (result.voiceError ? ' La pista de veu aïllada no s’ha pogut desar.' : ''));
     } catch {
       songRecording = null;
       paintSong('La presa s’ha interromput o és massa curta. Torna-ho a provar.');
@@ -7068,7 +7934,9 @@ class BitboxTimeline {
           (pad.preset ? !Object.hasOwn(BitboxAudio.presets, pad.preset) : !(pad.blob instanceof Blob && pad.blob.size)) ||
           (pad.cleanNoise != null && typeof pad.cleanNoise !== 'boolean') ||
           (pad.preservePitch != null && typeof pad.preservePitch !== 'boolean') ||
-          (pad.clipOffsetBeats != null && (!Number.isFinite(pad.clipOffsetBeats) || pad.clipOffsetBeats < 0)) ||
+          (pad.clipOffsetBeats != null && !Number.isFinite(pad.clipOffsetBeats)) ||
+          (pad.freeOffsetBeats != null && !Number.isFinite(pad.freeOffsetBeats)) ||
+          (pad.leadInSeconds != null && (!Number.isFinite(pad.leadInSeconds) || pad.leadInSeconds < 0 || pad.leadInSeconds > BitboxAudio.maxPadSeconds)) ||
           (pad.oneShot != null && typeof pad.oneShot !== 'boolean') ||
           (pad.key && (!keyAllowed(shortcut) || keys.has(shortcut)))) invalid();
       positions.add(pad.slot);
@@ -7078,7 +7946,9 @@ class BitboxTimeline {
         if (typeof pad.id !== 'string' || padIds.has(pad.id)) invalid();
         padIds.set(pad.id, newId);
       }
-      return { ...pad, id: newId, projectId: next.id, key: shortcut || null, unsaved: false };
+      const restored = { ...pad, id: newId, projectId: next.id, key: shortcut || null, unsaved: false };
+      if (restored.preset === 'melody') restored.pattern = BitboxAudio.melodyPattern(restored.pattern);
+      return restored;
     });
     for (const kind of ['groups', 'scenes']) {
       if (song[kind] == null) continue;
@@ -7100,7 +7970,15 @@ class BitboxTimeline {
           !Number.isFinite(take.timeline.duration) || take.timeline.duration < 0 ||
           take.timeline.lanes.some(lane => !lane || !Array.isArray(lane.intervals))) invalid();
       // Historical lane and source IDs refer to one another inside this take.
-      return { ...take, id: id(), projectId: next.id };
+      const restored = { ...take, id: id(), projectId: next.id };
+      const tracks = take.arrangement?.tracks;
+      if (Array.isArray(tracks) && tracks.some(track => track?.source?.preset === 'melody')) {
+        restored.arrangement = { ...take.arrangement, tracks: tracks.map(track => {
+          if (track?.source?.preset !== 'melody') return track;
+          return { ...track, source: { ...track.source, pattern: BitboxAudio.melodyPattern(track.source.pattern) } };
+        }) };
+      }
+      return restored;
     });
     return { song: next, cubes: newPads, recordings: newTakes };
   }
@@ -7631,6 +8509,60 @@ class BitboxTimeline {
     openPattern(button.dataset.preset);
   });
 
+  for (let note = 36; note <= 84; note++) $('melody-pitch').add(new Option(pitchLabel(note), note));
+  $('melody-record').addEventListener('click', recordMelody);
+  $('melody-stop').addEventListener('click', () => { if (melody) void finishMelody(melody); });
+  $('melody-import').addEventListener('click', () => { void engine.unlock().catch(() => {}); $('melody-file').click(); });
+  $('melody-file').addEventListener('change', async event => {
+    const file = event.target.files[0];
+    event.target.value = '';
+    const state = melody;
+    if (!file || state?.phase !== 'idle') return;
+    if (file.size > 12 * 1024 * 1024) { paintMelody(state, 'Tria un fragment de fins a 20 segons i 12 MB.'); return; }
+    stopMelodyPreview(state);
+    state.phase = 'analysis';
+    paintMelody(state, 'Detectant les notes…');
+    try { await analyseMelody(state, file, true); }
+    catch (error) {
+      if (currentMelody(state)) { state.phase = 'idle'; paintMelody(state, error.message || 'No s’ha pogut llegir el fragment.'); }
+    }
+  });
+  $('melody-notes').addEventListener('click', event => {
+    const button = event.target.closest('[data-note-index]');
+    if (button && melody?.phase === 'idle') {
+      selectMelodyNote(melody, Number(button.dataset.noteIndex));
+      void hearSelectedMelodyNote(melody);
+    }
+  });
+  $('melody-pitch').addEventListener('change', () => {
+    const state = melody;
+    if (state?.phase !== 'idle') return;
+    state.pattern.notes[state.selected].note = Number($('melody-pitch').value);
+    drawMelody(state);
+    void hearSelectedMelodyNote(state);
+  });
+  $('melody-remove').addEventListener('click', () => {
+    const state = melody;
+    if (state?.phase !== 'idle' || state.pattern.notes.length < 2) return;
+    stopMelodyPreview(state);
+    state.pattern.notes.splice(state.selected, 1);
+    drawMelody(state);
+    paintMelody(state, 'Nota eliminada. El seu temps queda en silenci.');
+  });
+  $('melody-preview').addEventListener('click', listenToMelody);
+  $('melody-save').addEventListener('click', saveMelody);
+  $('melody-dialog').addEventListener('cancel', event => { if (melody?.phase === 'saving') event.preventDefault(); });
+  $('melody-dialog').addEventListener('close', () => {
+    if (!melody || $('melody-dialog').open) return;
+    releaseMelodyMic(melody);
+    stopMelodyPreview(melody);
+    melody = null;
+    updateProjectControls();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && melody?.phase === 'record') void finishMelody(melody);
+  });
+
   function hearBassArticulation(entry) {
     const bpm = Number($('pattern-tempo').value) || 96;
     void engine.previewPattern('bass', bpm, { bass: [{ ...entry }] }).catch(() => {
@@ -8017,18 +8949,24 @@ class BitboxTimeline {
     const changes = { name, key: key || null, bars, volume, tempo, originalTempo, oneShot, cleanNoise };
     if (clip) {
       changes.preservePitch = preservePitch;
+      changes.leadInSeconds = $('clip-lead').valueAsNumber || 0;
       changes.clipOffsetBeats = gridBars ? currentClipPlacement()?.offsetBeats ?? 0 : clipPlacementBeats;
+      changes.freeOffsetBeats = gridBars ? freePlacementBeats : currentClipPlacement()?.offsetBeats ?? 0;
       const start = $('pad-trim-start'), end = $('pad-trim-end');
       if (start.valueAsNumber !== Number(start.defaultValue)) changes.trimStart = start.valueAsNumber;
       if (end.valueAsNumber !== Number(end.defaultValue)) changes.trimEnd = Math.min(end.valueAsNumber, clip.duration);
     }
     const trimChanged = changes.trimStart !== undefined || changes.trimEnd !== undefined;
-    const timingChanged = clip && (preservePitch !== pad.preservePitch || (changes.clipOffsetBeats ?? 0) !== (pad.clipOffsetBeats ?? 0));
+    const timingChanged = clip && (preservePitch !== pad.preservePitch || changes.leadInSeconds !== (pad.leadInSeconds || 0)
+      || (changes.clipOffsetBeats ?? 0) !== (pad.clipOffsetBeats ?? 0) || (changes.freeOffsetBeats ?? 0) !== (pad.freeOffsetBeats ?? 0));
     const rebuild = cleanNoise !== Boolean(pad.cleanNoise) || oneShot !== Boolean(pad.oneShot) || trimChanged || timingChanged || tempo !== padTempo(pad) || (!pad.preset && (bars !== (pad.bars || 0) || originalTempo !== (pad.originalTempo ?? padTempo(pad))));
     const staged = rebuild ? id() : null;
     writing = true;
     try {
-      if (rebuild) await engine.register(staged, { ...pad, ...changes, replaces: pad.id, pattern: patternFor(pad.preset, pad.pattern) });
+      if (rebuild) {
+        const decodedClip = editorWave?.id === pad.id ? await editorWave.raw : undefined;
+        await engine.register(staged, { ...pad, ...changes, decodedClip, replaces: pad.id, pattern: patternFor(pad.preset, pad.pattern) });
+      }
       let changed;
       if (pad.unsaved) {
         const next = { ...pad, ...changes }; replaceRecord(allPads, next);
@@ -8111,18 +9049,16 @@ class BitboxTimeline {
   $('pad-form').addEventListener('input', stopTrimPreview);
   for (const edge of ['start', 'end']) {
     const number = $('pad-trim-' + edge);
-    const range = $('trim-' + edge + '-range');
-    number.addEventListener('input', () => { range.value = number.value; drawTrim(); });
-    range.addEventListener('input', () => {
-      const other = $(edge === 'start' ? 'pad-trim-end' : 'pad-trim-start').valueAsNumber;
-      if (Number.isFinite(other)) range.value = edge === 'start' ? Math.min(range.valueAsNumber, other - .001) : Math.max(range.valueAsNumber, other + .001);
-      number.value = range.value;
-      drawTrim();
-    });
+    number.addEventListener('input', drawTrim);
+    number.addEventListener('change', drawTrim);
   }
   $('pad-volume').addEventListener('input', event => { $('pad-volume-value').textContent = `${event.target.value}%`; });
   $('pad-dialog').addEventListener('close', () => {
-    if (!$('pad-dialog').open) releaseClipPlacement(null, true);
+    if (!$('pad-dialog').open) {
+      finishTrimSelection(null, true);
+      releaseClipPlacement(null, true);
+      editorWave = null;
+    }
   });
   $('pad-pattern').addEventListener('click', () => {
     const pad = pads().find(item => item.id === editingPad);
@@ -8170,11 +9106,12 @@ class BitboxTimeline {
     if (event.target.closest?.('input, textarea, select, [contenteditable], dialog') || !lastEdit || songRecording || writing) return;
     event.preventDefault(); void undoLastEdit();
   });
-  $('song-record').addEventListener('click', toggleSongRecording);
+  $('song-record').addEventListener('click', () => void startSongRecording());
+  $('song-stop').addEventListener('click', () => void finishSong());
   $('song-voice-clean').addEventListener('change', event => savePreferences({ voiceClean: event.target.checked }));
   $('song-voice').addEventListener('change', event => {
     savePreferences({ voice: event.target.checked });
-    if (!selectedTake()) paintSong(event.target.checked ? 'La veu tindrà una línia separada. Si tens auriculars, posa-te’ls abans de gravar.' : 'Prem Grava la cançó i activa els sons a mesura que toques.');
+    paintSong(selectedTake() ? undefined : event.target.checked ? 'La veu tindrà una línia separada. Si tens auriculars, posa-te’ls abans de gravar.' : 'Toca Grava la cançó una vegada i activa els sons a mesura que toques.');
   });
   $('take-select').addEventListener('change', showTake);
   $('jump-take').addEventListener('click', () => {
@@ -8265,9 +9202,12 @@ class BitboxTimeline {
     syncLive();
   };
 
-  engine.onInterruption = kind => {
+  engine.onInterruption = (kind, error) => {
     if (kind === 'pad') void finishPadCapture();
-    if (kind === 'song') void finishSong();
+    if (kind === 'song' && songRecording) {
+      if (songRecording.phase === 'starting') songRecording.interruption = error || true;
+      else void finishSong(error || true);
+    }
   };
   if ('mediaSession' in navigator) {
     for (const [action, handler] of [['play', () => selectedTake() ? void player.play().catch(() => {}) : void playPads()], ['pause', () => { player.pause(); pausePads(); }], ['stop', () => { player.pause(); pausePads(); }]]) {
